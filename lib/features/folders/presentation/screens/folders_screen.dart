@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 
+import 'folders_controller.dart';
 import 'widgets/header_folders.dart';
 import 'widgets/sort_selector.dart';
 
-class FoldersScreen extends StatelessWidget {
+class FoldersScreen extends StatefulWidget {
   const FoldersScreen({super.key});
 
+  @override
+  State<FoldersScreen> createState() => _FoldersScreenState();
+}
+
+class _FoldersScreenState extends State<FoldersScreen> {
+  final controller = FoldersController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -27,7 +34,7 @@ class FoldersScreen extends StatelessWidget {
           SliverToBoxAdapter(child: SizedBox(height: 14)),
           SliverPersistentHeader(
             pinned: true,
-            delegate: SortSelectorDelegate(),
+            delegate: SortSelectorDelegate(controller),
           ),
         ],
       ),

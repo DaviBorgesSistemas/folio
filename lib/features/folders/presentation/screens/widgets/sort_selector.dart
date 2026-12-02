@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'package:folio/core/theme/app_colors.dart';
+import 'package:folio/features/folders/presentation/screens/folders_controller.dart';
 import 'package:folio/shared/widgets/glass.dart';
 
 class SortSelectorDelegate extends SliverPersistentHeaderDelegate {
-  const SortSelectorDelegate();
+  final FoldersController controller;
+  const SortSelectorDelegate(this.controller);
 
   @override
-  double get minExtent => 40; // altura mínima
+  double get minExtent => 40;
 
   @override
-  double get maxExtent => 40; // altura máxima (igual = altura fixa)
+  double get maxExtent => 40;
 
   @override
   Widget build(
@@ -18,8 +20,7 @@ class SortSelectorDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    // transparente de propósito: o blur do vidro precisa da lista por baixo
-    return ColoredBox(color: Colors.transparent, child: const SortSelector());
+    return SizedBox(height: 40, child: SortSelector(controller));
   }
 
   @override
@@ -27,12 +28,13 @@ class SortSelectorDelegate extends SliverPersistentHeaderDelegate {
 }
 
 class SortSelector extends StatelessWidget {
-  const SortSelector({super.key});
+  final FoldersController controller;
+  const SortSelector(this.controller, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GlassBox(
         radius: 20,
         blur: 22,
@@ -40,14 +42,84 @@ class SortSelector extends StatelessWidget {
         innerHighlight: true,
         highlightColor: Colors.white.withValues(alpha: 0.11),
         highlightSpread: 1,
-        // SizedBox.expand: o vidro precisa ocupar os 40 px do delegate.
-        child: SizedBox.expand(
+        child: ValueListenableBuilder<FoldersFilter>(
+          valueListenable: controller.filter,
+          builder: (context, filter, _) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Segment(
+                  label: 'Mais imagens',
+                  selected: filter == FoldersFilter.moreImages,
+                  onTap: () => controller.setFilter(FoldersFilter.moreImages),
+                ),
+                const _Divider(),
+                _Segment(
+                  label: 'A-Z',
+                  selected: filter == FoldersFilter.az,
+                  onTap: () => controller.setFilter(FoldersFilter.az),
+                ),
+                const _Divider(),
+                _Segment(
+                  label: 'Recentes',
+                  selected: filter == FoldersFilter.recent,
+                  onTap: () => controller.setFilter(FoldersFilter.recent),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Divider extends StatelessWidget {
+  const _Divider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const VerticalDivider(width: 1, thickness: 1, color: AppColors.line);
+  }
+}
+
+class _Segment extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          color: selected ? AppColors.secContainer : Colors.transparent,
+          alignment: Alignment.center,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: const [
-              Text('Mais imagens'),
-              Text('A-Z'),
-              Text('Recentes'),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                Icon(Icons.check, size: 14, color: AppColors.onSecContainer),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: selected
+                      ? AppColors.onSecContainer
+                      : AppColors.onSecContainer.withValues(alpha: 0.5),
+                ),
+              ),
             ],
           ),
         ),
