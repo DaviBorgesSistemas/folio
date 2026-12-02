@@ -46,8 +46,8 @@ class SortSelector extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: const [
               Text('Mais imagens'),
-              Text('Mais imagens'),
-              Text('Mais imagens'),
+              Text('A-Z'),
+              Text('Recentes'),
             ],
           ),
         ),
