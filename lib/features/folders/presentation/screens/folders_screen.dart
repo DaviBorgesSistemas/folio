@@ -67,7 +67,7 @@ class _FoldersScreenState extends State<FoldersScreen>
         builder: (context, _) {
           if (_controller.failure.value != null) {
             return Padding(
-              padding: const EdgeInsets.all(24), 
+              padding: const EdgeInsets.all(24),
               child: ScanErrorView(
                 isPermissionDenied: _controller.isPermissionDenied,
                 onBack: _controller.reload,
@@ -110,8 +110,12 @@ class _FoldersAppBar extends StatelessWidget implements PreferredSizeWidget {
         IconButton(
           tooltip: 'Lixeira',
           icon: const Icon(Icons.delete_outline),
-          onPressed: () =>
-              Navigator.of(context).push(FadeRoute(const TrashScreen())),
+          onPressed: () async {
+            await Navigator.of(
+              context,
+            ).push(FadeRoute(TrashScreen(listener: controller.listener)));
+            controller.reconcile();
+          },
         ),
         const SizedBox(width: 12),
       ],
@@ -227,6 +231,8 @@ class _FoldersGrid extends StatelessWidget {
                     itemBuilder: (context, index) => TileFolder(
                       rows[index],
                       key: ValueKey(rows[index].path),
+                      listener: controller.listener,
+                      onReturn: controller.reconcile,
                     ),
                   ),
                 ),

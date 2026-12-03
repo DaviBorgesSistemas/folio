@@ -1,0 +1,123 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
+
+const _trashDir = '/storage/emulated/0/.FolioTrash';
+const _indexName = '.index.json';
+
+/// Lixeira própria: move (renomeia) os arquivos para uma pasta oculta no
+/// mesmo volume e guarda de onde vieram em um índice JSON.
+class TrashRepositoryImpl implements TrashRepository {
+  Future<Directory> _dir() async {
+    final dir = Directory(_trashDir);
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+      await File('$_trashDir/.nomedia').create();
+    }
+    return dir;
+  }
+
+  File get _indexFile => File('$_trashDir/$_indexName');
+
+  Future<Map<String, dynamic>> _readIndex() async {
+    try {
+      final text = await _indexFile.readAsString();
+      return Map<String, dynamic>.from(jsonDecode(text) as Map);
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> _writeIndex(Map<String, dynamic> index) async {
+    await _dir();
+    await _indexFile.writeAsString(jsonEncode(index));
+  }
+
+  @override
+  Future<List<TrashEntry>> moveToTrash(List<String> paths) async {
+    await _dir();
+    final index = await _readIndex();
+    final moved = <TrashEntry>[];
+    final now = DateTime.now();
+    for (var i = 0; i < paths.length; i++) {
+      final original = paths[i];
+      final name = original.split(RegExp(r'[\/]')).last;
+      final target = '$_trashDir/${now.millisecondsSinceEpoch}_${i}_$name';
+      try {
+        await File(original).rename(target);
+      } catch (_) {
+        continue;
+      }
+      index[target] = {'original': original, 'at': now.millisecondsSinceEpoch};
+      moved.add(
+        TrashEntry(trashPath: target, originalPath: original, deletedAt: now),
+      );
+    }
+    await _writeIndex(index);
+    return moved;
+  }
+
+  @override
+  Future<List<TrashEntry>> list() async {
+    final index = await _readIndex();
+    final entries = <TrashEntry>[];
+    var changed = false;
+    for (final key in index.keys.toList()) {
+      if (!await File(key).exists()) {
+        index.remove(key);
+        changed = true;
+        continue;
+      }
+      final value = Map<String, dynamic>.from(index[key] as Map);
+      entries.add(
+        TrashEntry(
+          trashPath: key,
+          originalPath: value['original'] as String,
+          deletedAt: DateTime.fromMillisecondsSinceEpoch(value['at'] as int),
+        ),
+      );
+    }
+    if (changed) await _writeIndex(index);
+    entries.sort((a, b) => b.deletedAt.compareTo(a.deletedAt));
+    return entries;
+  }
+
+  @override
+  Future<void> restore(List<TrashEntry> entries) async {
+    final index = await _readIndex();
+    for (final entry in entries) {
+      final target = await _freePath(entry.originalPath);
+      try {
+        await Directory(File(target).parent.path).create(recursive: true);
+        await File(entry.trashPath).rename(target);
+        index.remove(entry.trashPath);
+      } catch (_) {}
+    }
+    await _writeIndex(index);
+  }
+
+  /// Se já existe outro arquivo no caminho original, acrescenta "(1)", "(2)"…
+  Future<String> _freePath(String path) async {
+    if (!await File(path).exists()) return path;
+    final dot = path.lastIndexOf('.');
+    final base = dot > 0 ? path.substring(0, dot) : path;
+    final ext = dot > 0 ? path.substring(dot) : '';
+    for (var n = 1; ; n++) {
+      final candidate = '$base ($n)$ext';
+      if (!await File(candidate).exists()) return candidate;
+    }
+  }
+
+  @override
+  Future<void> deleteForever(List<TrashEntry> entries) async {
+    final index = await _readIndex();
+    for (final entry in entries) {
+      try {
+        await File(entry.trashPath).delete();
+      } catch (_) {}
+      index.remove(entry.trashPath);
+    }
+    await _writeIndex(index);
+  }
+}

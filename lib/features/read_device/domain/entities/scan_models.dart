@@ -16,6 +16,16 @@ class ScanRow {
   final List<String> covers;
   final DateTime? modified;
   final bool isFavorites;
+
+  ScanRow copyWith({int? count, List<String>? covers}) => ScanRow(
+    name: name,
+    path: path,
+    count: count ?? this.count,
+    isDone: isDone,
+    covers: covers ?? this.covers,
+    modified: modified,
+    isFavorites: isFavorites,
+  );
 }
 
 class ScanState {

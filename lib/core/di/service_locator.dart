@@ -7,6 +7,8 @@ import 'package:folio/features/permission/domain/repositories/permission_reposit
 import 'package:folio/features/read_device/data/repositories/device_repository_impl.dart';
 import 'package:folio/features/read_device/domain/repositories/device_repository.dart';
 import 'package:folio/features/read_device/domain/usecases/scan_device.dart';
+import 'package:folio/features/trash/data/repositories/trash_repository_impl.dart';
+import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
 import 'package:get_it/get_it.dart';
 
 final getIt = GetIt.instance;
@@ -15,6 +17,7 @@ void setupLocator() {
   getIt
     ..registerLazySingleton<OnboardingRepository>(OnboardingRepositoryImpl.new)
     ..registerLazySingleton<FavoritesRepository>(FavoritesRepositoryImpl.new)
+    ..registerLazySingleton<TrashRepository>(TrashRepositoryImpl.new)
     ..registerLazySingleton<PermissionRepository>(PermissionRepositoryImpl.new)
     ..registerLazySingleton<DeviceRepository>(
       () => DeviceRepositoryImpl(getIt<PermissionRepository>()),

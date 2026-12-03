@@ -6,15 +6,22 @@ import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:folio/features/folder_images/data/folder_images_loader.dart';
+import 'package:folio/features/folders/domain/entities/library_listener.dart';
+import 'package:folio/features/viewer/presentation/screens/image_viewer_screen.dart';
 import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
 import 'package:folio/features/folder_images/presentation/widgets/selection_bar.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/photos_loading.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
+import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
+import 'package:folio/shared/widgets/folio_snackbar.dart';
 
 class FolderImagesScreen extends StatefulWidget {
-  const FolderImagesScreen(this.row, {super.key});
+  const FolderImagesScreen(this.row, {super.key, this.listener});
 
   final ScanRow row;
+
+  /// Avisa a tela anterior, na hora, de exclusões e favoritas.
+  final LibraryListener? listener;
 
   @override
   State<FolderImagesScreen> createState() => _FolderImagesScreenState();
@@ -22,13 +29,36 @@ class FolderImagesScreen extends StatefulWidget {
 
 class _FolderImagesScreenState extends State<FolderImagesScreen> {
   final _favoritesRepository = getIt<FavoritesRepository>();
+  final _trash = getIt<TrashRepository>();
   List<FolderImage>? _images;
   var _favorites = <String>{};
   var _sort = const SortOption(SortBy.created, ascending: false);
   var _columns = 3;
   Set<String>? _selected;
+  String? _query;
+  final _queryController = TextEditingController();
+  final _queryFocus = FocusNode();
 
   bool get _isSelecting => _selected != null;
+  bool get _isSearching => _query != null;
+
+  @override
+  void dispose() {
+    _queryController.dispose();
+    _queryFocus.dispose();
+    super.dispose();
+  }
+
+  void _openSearch() {
+    setState(() => _query = '');
+    _queryFocus.requestFocus();
+  }
+
+  void _closeSearch() {
+    _queryController.clear();
+    _queryFocus.unfocus();
+    setState(() => _query = null);
+  }
 
   @override
   void initState() {
@@ -62,7 +92,11 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
   }
 
   List<FolderImage> get _sorted {
-    final list = List.of(_images ?? const <FolderImage>[]);
+    final term = (_query ?? '').trim().toLowerCase();
+    final list = [
+      for (final image in _images ?? const <FolderImage>[])
+        if (term.isEmpty || image.name.toLowerCase().contains(term)) image,
+    ];
     int Function(FolderImage, FolderImage) compare;
     switch (_sort.by) {
       case SortBy.created:
@@ -79,11 +113,56 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
     return list;
   }
 
+  void _openViewer(List<FolderImage> images, int index) {
+    Navigator.of(context).push(
+      imageViewerRoute(
+        ImageViewerScreen(
+          images: images,
+          initialIndex: index,
+          favorites: _favorites,
+          onFavorites: (paths) {
+            setState(() => _favorites = paths.toSet());
+            widget.listener?.onFavorites?.call(paths);
+          },
+          onRemoved: (entries) {
+            final gone = {for (final e in entries) e.originalPath};
+            setState(() {
+              _images = _images?.where((i) => !gone.contains(i.path)).toList();
+            });
+            widget.listener?.onRemoved?.call(gone);
+          },
+          onRestored: (entries) {
+            widget.listener?.onRestored?.call([
+              for (final e in entries) e.originalPath,
+            ]);
+            _load();
+          },
+        ),
+      ),
+    );
+  }
+
   void _toggleSelected(String path) {
     final selected = _selected;
     if (selected == null) return;
     setState(() {
       if (!selected.remove(path)) selected.add(path);
+    });
+  }
+
+  /// Seleciona todas as imagens; se já estiverem todas selecionadas, limpa.
+  void _toggleSelectAll() {
+    final all = [
+      for (final image in _images ?? const <FolderImage>[]) image.path,
+    ];
+    final selected = _selected;
+    if (selected == null) return;
+    setState(() {
+      if (selected.length == all.length) {
+        selected.clear();
+      } else {
+        selected.addAll(all);
+      }
     });
   }
 
@@ -102,25 +181,51 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
       _favorites = favorites.toSet();
       _selected = null;
     });
+    widget.listener?.onFavorites?.call(favorites);
     _showMessage(
       allFavorite ? 'Removidas das favoritas' : 'Adicionadas às favoritas',
     );
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+  Future<void> _deleteSelected() async {
+    final selected = _selected;
+    if (selected == null || selected.isEmpty) return;
+    final moved = await _trash.moveToTrash(selected.toList());
+    if (!mounted) return;
+    final gone = {for (final entry in moved) entry.originalPath};
+    setState(() {
+      _images = _images?.where((image) => !gone.contains(image.path)).toList();
+      _selected = null;
+    });
+    widget.listener?.onRemoved?.call(gone);
+    final n = moved.length;
+    showFolioSnackBar(
+      context,
+      n == 1 ? 'Imagem excluída' : '$n imagens excluídas',
+      actionLabel: 'Desfazer',
+      onAction: () async {
+        await _trash.restore(moved);
+        widget.listener?.onRestored?.call(gone);
+        await _load();
+      },
+    );
   }
+
+  void _showMessage(String text) => showFolioSnackBar(context, text);
 
   @override
   Widget build(BuildContext context) {
     final images = _images;
     final count = images?.length ?? widget.row.count;
     return PopScope(
-      canPop: !_isSelecting,
+      canPop: !_isSelecting && !_isSearching,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _selected = null);
+        if (didPop) return;
+        if (_isSelecting) {
+          setState(() => _selected = null);
+        } else {
+          _closeSearch();
+        }
       },
       child: Scaffold(
         appBar: _buildAppBar(count),
@@ -133,13 +238,11 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
                     Positioned(
                       left: 14,
                       right: 14,
-                      bottom: 14,
+                      bottom: 14 + MediaQuery.viewPaddingOf(context).bottom,
                       child: SelectionBar(
                         enabled: _selected!.isNotEmpty,
                         onFavorite: _favoriteSelected,
-                        onDelete: () => _showMessage(
-                          'Excluir ainda não está disponível no app',
-                        ),
+                        onDelete: _deleteSelected,
                       ),
                     ),
                 ],
@@ -164,8 +267,17 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
               : '$n ${pluralize(n, 'selecionada', 'selecionadas')}',
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Selecionar tudo',
+            icon: const Icon(Icons.select_all),
+            onPressed: _toggleSelectAll,
+          ),
+          const SizedBox(width: 8),
+        ],
       );
     }
+    if (_isSearching) return _buildSearchBar();
     return AppBar(
       toolbarHeight: 64,
       title: Column(
@@ -188,6 +300,11 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
         ],
       ),
       actions: [
+        IconButton(
+          tooltip: 'Buscar por nome',
+          icon: const Icon(Icons.search),
+          onPressed: _openSearch,
+        ),
         FolderMenu(
           onSelect: () => setState(() => _selected = <String>{}),
           onSort: () async {
@@ -204,18 +321,93 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
     );
   }
 
+  PreferredSizeWidget _buildSearchBar() {
+    return AppBar(
+      toolbarHeight: 64,
+      automaticallyImplyLeading: false,
+      titleSpacing: 16,
+      title: Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: AppColors.glassTint,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.glassBorder),
+              ),
+              child: Row(
+                spacing: 12,
+                children: [
+                  const Icon(Icons.search, color: AppColors.muted),
+                  Expanded(
+                    child: TextField(
+                      controller: _queryController,
+                      focusNode: _queryFocus,
+                      autofocus: true,
+                      cursorColor: AppColors.accent,
+                      textInputAction: TextInputAction.search,
+                      style: const TextStyle(fontSize: 16),
+                      decoration: const InputDecoration(
+                        hintText: 'Nome',
+                        hintStyle: TextStyle(color: AppColors.muted),
+                        border: InputBorder.none,
+                        isCollapsed: true,
+                      ),
+                      onChanged: (text) => setState(() => _query = text),
+                    ),
+                  ),
+                  if ((_query ?? '').isNotEmpty)
+                    GestureDetector(
+                      onTap: () {
+                        _queryController.clear();
+                        setState(() => _query = '');
+                      },
+                      child: const Icon(
+                        Icons.cancel,
+                        size: 22,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: _closeSearch,
+            child: const Text(
+              'Cancelar',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppColors.text,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildGrid() {
     final images = _sorted;
     if (images.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'Esta pasta está vazia.',
+          _isSearching ? 'Nenhuma imagem encontrada' : 'Esta pasta está vazia.',
           style: TextStyle(fontSize: 16, color: AppColors.muted),
         ),
       );
     }
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 96),
+      padding: EdgeInsets.fromLTRB(
+        8,
+        4,
+        8,
+        96 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: _columns,
         mainAxisSpacing: 4,
@@ -227,10 +419,13 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
         return _ImageTile(
           path,
           decodeWidth: (1080 / _columns).round(),
+          label: _isSearching ? images[index].name : null,
+          highlight: (_query ?? '').trim(),
           isFavorite: _favorites.contains(path),
           isSelecting: _isSelecting,
           isSelected: _selected?.contains(path) ?? false,
-          onTap: () => _toggleSelected(path),
+          onTap: () =>
+              _isSelecting ? _toggleSelected(path) : _openViewer(images, index),
           onLongPress: () {
             if (_isSelecting) return;
             setState(() => _selected = {path});
@@ -245,6 +440,8 @@ class _ImageTile extends StatelessWidget {
   const _ImageTile(
     this.path, {
     required this.decodeWidth,
+    required this.label,
+    required this.highlight,
     required this.isFavorite,
     required this.isSelecting,
     required this.isSelected,
@@ -254,6 +451,8 @@ class _ImageTile extends StatelessWidget {
 
   final String path;
   final int decodeWidth;
+  final String? label;
+  final String highlight;
   final bool isFavorite;
   final bool isSelecting;
   final bool isSelected;
@@ -263,7 +462,7 @@ class _ImageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: isSelecting ? onTap : null,
+      onTap: onTap,
       onLongPress: onLongPress,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -272,14 +471,24 @@ class _ImageTile extends StatelessWidget {
           children: [
             Opacity(
               opacity: isSelected ? 0.6 : 1,
-              child: Image.file(
-                File(path),
-                fit: BoxFit.cover,
-                cacheWidth: decodeWidth,
-                errorBuilder: (_, _, _) =>
-                    ColoredBox(color: Colors.white.withValues(alpha: 0.06)),
+              child: Hero(
+                tag: imageHeroTag(path),
+                child: Image.file(
+                  File(path),
+                  fit: BoxFit.cover,
+                  cacheWidth: decodeWidth,
+                  errorBuilder: (_, _, _) =>
+                      ColoredBox(color: Colors.white.withValues(alpha: 0.06)),
+                ),
               ),
             ),
+            if (label != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _NameLabel(label!, highlight),
+              ),
             if (isSelecting)
               Positioned(left: 8, top: 8, child: _SelectCircle(isSelected)),
             if (isFavorite)
@@ -318,6 +527,44 @@ class _SelectCircle extends StatelessWidget {
       child: selected
           ? const Icon(Icons.check, size: 16, color: AppColors.onAccent)
           : null,
+    );
+  }
+}
+
+/// Nome do arquivo sobre a miniatura, com o trecho buscado em destaque.
+class _NameLabel extends StatelessWidget {
+  const _NameLabel(this.name, this.term);
+
+  final String name;
+  final String term;
+
+  @override
+  Widget build(BuildContext context) {
+    const base = TextStyle(fontSize: 12, color: Colors.white);
+    final lower = name.toLowerCase();
+    final at = term.isEmpty ? -1 : lower.indexOf(term.toLowerCase());
+    final spans = at < 0
+        ? [TextSpan(text: name)]
+        : [
+            TextSpan(text: name.substring(0, at)),
+            TextSpan(
+              text: name.substring(at, at + term.length),
+              style: const TextStyle(
+                backgroundColor: AppColors.accent,
+                color: AppColors.onAccent,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            TextSpan(text: name.substring(at + term.length)),
+          ];
+    return Container(
+      color: const Color(0x99000000),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      child: Text.rich(
+        TextSpan(style: base, children: spans),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }
