@@ -4,18 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:folio/features/read_device/domain/usecases/scan_device.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 
-// EXPLICA: o controller é a "ponte" entre a leitura (device_scanner.dart) e a
-// tela. Ele escuta o Stream, guarda o último estado e avisa a tela quando
-// muda. Assim a tela não precisa saber nada sobre Stream nem sobre erros.
-//
-// `ChangeNotifier` é a classe do Flutter para isso: quando chamamos
-// `notifyListeners()`, quem estiver escutando (o ListenableBuilder da tela)
-// reconstrói.
-/// Guarda o estado da leitura e avisa a tela a cada mudança.
 class ReadDeviceController extends ChangeNotifier {
   ReadDeviceController(ScanDevice scanDevice) {
-    // EXPLICA: a leitura começa aqui, no momento em que o controller é
-    // criado. `listen` registra o que fazer em cada situação do Stream.
     _subscription = scanDevice().listen(
       _onProgress, // chegou um novo ScanState
       onDone: _onDone, // o Stream acabou sem erro
@@ -24,8 +14,6 @@ class ReadDeviceController extends ChangeNotifier {
     );
   }
 
-  // EXPLICA: começa em "preparando" para a tela já nascer mostrando o
-  // loading, antes mesmo da primeira emissão do Stream.
   ScanState _state = ScanState.preparing;
   bool _isDone = false;
   bool _hasFailed = false;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:folio/features/permission/domain/repositories/permission_repository.dart';
-import 'package:provider/provider.dart';
+import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/assets/app_images.dart';
 import 'package:folio/core/navigation/fade_route.dart';
@@ -25,9 +25,7 @@ class _PermissionAccessScreenState extends State<PermissionAccessScreen>
   @override
   void initState() {
     super.initState();
-    controller = PermissionAccessController(
-      context.read<PermissionRepository>(),
-    );
+    controller = PermissionAccessController(getIt<PermissionRepository>());
     WidgetsBinding.instance.addObserver(this);
     controller.granted.addListener(_onGrantedChanged);
   }

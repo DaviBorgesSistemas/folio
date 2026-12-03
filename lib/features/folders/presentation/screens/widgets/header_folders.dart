@@ -8,7 +8,7 @@ class HeaderFolders extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.fromLTRB(24, 0, 24, 14),
       child: Text(
         '10.917 imagens · 8 pastas',
         style: TextStyle(fontSize: 16, color: AppColors.muted),

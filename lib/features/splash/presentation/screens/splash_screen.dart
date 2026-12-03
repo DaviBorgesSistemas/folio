@@ -4,7 +4,7 @@ import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/features/folders/presentation/screens/folders_screen.dart';
 import 'package:folio/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:folio/features/splash/presentation/widgets/loading_dots.dart';
-import 'package:provider/provider.dart';
+import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/features/welcome/presentation/screens/welcome_screen.dart';
 import 'package:folio/features/splash/presentation/widgets/splash_logo.dart';
 
@@ -40,11 +40,10 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _leave() async {
-    final onboarding = context.read<OnboardingRepository>();
+    final onboarding = getIt<OnboardingRepository>();
     final completed = await onboarding.isCompleted();
     await _c.forward();
     if (!mounted) return;
-    // Quem já passou pela apresentação vai direto para as pastas.
     final Widget next = completed
         ? const FoldersScreen()
         : const WelcomeScreen();

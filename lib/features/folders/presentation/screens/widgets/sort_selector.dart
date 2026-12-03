@@ -4,15 +4,19 @@ import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/features/folders/presentation/screens/folders_controller.dart';
 import 'package:folio/shared/widgets/glass.dart';
 
+import 'header_folders.dart';
+
 class SortSelectorDelegate extends SliverPersistentHeaderDelegate {
   final FoldersController controller;
   const SortSelectorDelegate(this.controller);
 
-  @override
-  double get minExtent => 40;
+  static const double _height = 74; // cabeçalho (~34) + caixa do filtro (40)
 
   @override
-  double get maxExtent => 40;
+  double get minExtent => _height;
+
+  @override
+  double get maxExtent => _height;
 
   @override
   Widget build(
@@ -20,7 +24,7 @@ class SortSelectorDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return SizedBox(height: 40, child: SortSelector(controller));
+    return SizedBox(height: _height, child: SortSelector(controller));
   }
 
   @override
@@ -33,43 +37,54 @@ class SortSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GlassBox(
-        radius: 20,
-        blur: 22,
-        borderColor: AppColors.line,
-        innerHighlight: true,
-        highlightColor: Colors.white.withValues(alpha: 0.11),
-        highlightSpread: 1,
-        child: ValueListenableBuilder<FoldersFilter>(
-          valueListenable: controller.filter,
-          builder: (context, filter, _) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Segment(
-                  label: 'Mais imagens',
-                  selected: filter == FoldersFilter.moreImages,
-                  onTap: () => controller.setFilter(FoldersFilter.moreImages),
-                ),
-                const _Divider(),
-                _Segment(
-                  label: 'A-Z',
-                  selected: filter == FoldersFilter.az,
-                  onTap: () => controller.setFilter(FoldersFilter.az),
-                ),
-                const _Divider(),
-                _Segment(
-                  label: 'Recentes',
-                  selected: filter == FoldersFilter.recent,
-                  onTap: () => controller.setFilter(FoldersFilter.recent),
-                ),
-              ],
-            );
-          },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HeaderFolders(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: SizedBox(
+            height: 40,
+            child: GlassBox(
+              radius: 20,
+              blur: 22,
+              borderColor: AppColors.line,
+              innerHighlight: true,
+              highlightColor: Colors.white.withValues(alpha: 0.11),
+              highlightSpread: 1,
+              child: ValueListenableBuilder<FoldersFilter>(
+                valueListenable: controller.filter,
+                builder: (context, filter, _) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Segment(
+                        label: 'Mais imagens',
+                        selected: filter == FoldersFilter.moreImages,
+                        onTap: () =>
+                            controller.setFilter(FoldersFilter.moreImages),
+                      ),
+                      const _Divider(),
+                      _Segment(
+                        label: 'A-Z',
+                        selected: filter == FoldersFilter.az,
+                        onTap: () => controller.setFilter(FoldersFilter.az),
+                      ),
+                      const _Divider(),
+                      _Segment(
+                        label: 'Recentes',
+                        selected: filter == FoldersFilter.recent,
+                        onTap: () => controller.setFilter(FoldersFilter.recent),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
         ),
-      ),
+        SizedBox(height: 8),
+      ],
     );
   }
 }

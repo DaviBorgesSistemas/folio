@@ -50,16 +50,28 @@ class _Bar extends StatelessWidget {
       // EXPLICA: sem o Align, o trilho forçaria o filho a ocupar toda a
       // largura e o widthFactor seria ignorado. O Align deixa o preenchimento
       // com o tamanho que ele pedir, encostado na esquerda.
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: FractionallySizedBox(
-          // EXPLICA: widthFactor é a FRAÇÃO da largura do pai (0.0 a 1.0).
-          // O clamp garante que nunca saia desse intervalo.
-          widthFactor: progress.clamp(0.0, 1.0),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.accent,
-              borderRadius: BorderRadius.circular(16),
+      // EXPLICA: o TweenAnimationBuilder anima de um valor para o outro sempre
+      // que `progress` muda. Sem isso a barra "pula", e como a leitura é
+      // rápida, quase não dá para ver ela enchendo.
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: progress.clamp(0.0, 1.0)),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+        builder: (context, value, _) => Align(
+          alignment: Alignment.centerLeft,
+          child: FractionallySizedBox(
+            // EXPLICA: widthFactor é a FRAÇÃO da largura do pai (0.0 a 1.0).
+            widthFactor: value,
+            // EXPLICA: este é o conserto da barra invisível. O Align passa
+            // restrições "soltas" (altura de 0 até 8). Um DecoratedBox sem
+            // filho assume o MENOR tamanho possível, ou seja, altura 0, e o
+            // preenchimento sumia. heightFactor: 1 obriga a altura inteira.
+            heightFactor: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.accent,
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
           ),
         ),

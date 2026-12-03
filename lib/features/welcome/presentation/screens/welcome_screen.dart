@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/features/welcome/presentation/widgets/founded_images_tile.dart';
 import 'package:folio/shared/widgets/app_snack_bar.dart';
 import 'package:folio/shared/widgets/folio_app_bar.dart';
@@ -19,7 +20,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     context,
   ).pushReplacement(FadeRoute(const PermissionAccessScreen()));
 
-  // "Agora não": não pede nada ao sistema, só avisa que sem acesso não há pastas.
   void _notNow(BuildContext context) {
     AppSnackBar.show(
       context,
@@ -45,7 +45,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 fontSize: 32,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.93,
-                color: Color(0XFFE3E1E9),
+                color: AppColors.text,
               ),
             ),
           ),
@@ -54,7 +54,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Text(
               'O Folio lê as imagens do seu celular e mostra cada pasta em um só lugar.',
-              style: TextStyle(fontSize: 16, color: Color(0XFFC7C5D0)),
+              style: TextStyle(fontSize: 16, color: AppColors.muted),
             ),
           ),
           SizedBox(height: 24),
@@ -99,12 +99,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           width: 20,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Color(0XFFBFC2FF).withValues(alpha: 0.15),
+            color: AppColors.accent.withValues(alpha: 0.15),
           ),
-          child: Icon(Icons.check, size: 12, color: Color(0XFFBFC2FF)),
+          child: Icon(Icons.check, size: 12, color: AppColors.accent),
         ),
         SizedBox(width: 12),
-        Text(title, style: TextStyle(fontSize: 16, color: Color(0XFFE3E1E9))),
+        Text(title, style: TextStyle(fontSize: 16, color: AppColors.text)),
       ],
     );
   }

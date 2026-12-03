@@ -4,7 +4,6 @@ import 'package:folio/core/theme/app_fonts.dart';
 import 'package:folio/core/navigation/fade_route.dart';
 
 ThemeData buildTheme() {
-  // Com a fonte definida aqui, todo texto do app já usa a Plus Jakarta Sans.
   final base = ThemeData(
     brightness: Brightness.dark,
     useMaterial3: true,

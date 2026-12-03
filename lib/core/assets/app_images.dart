@@ -16,6 +16,12 @@ class AppImages {
   static const bg4 = '$_images/bg4.png';
   static const bg5 = '$_images/bg5.png';
   static const bg6 = '$_images/bg6.png';
+  // Capa das pastas: 4 imagens que compõem o mosaico 2x2. Os cantos de fora
+  // já são arredondados no próprio PNG.
+  static const folderCover1 = '$_images/folder_cover_1.png';
+  static const folderCover2 = '$_images/folder_cover_2.png';
+  static const folderCover3 = '$_images/folder_cover_3.png';
+  static const folderCover4 = '$_images/folder_cover_4.png';
   static const folioIcon = 'assets/icons/folio-icon-foreground.png';
 
   static const backgrounds = [bg1, bg2, bg3, bg4, bg5, bg6];

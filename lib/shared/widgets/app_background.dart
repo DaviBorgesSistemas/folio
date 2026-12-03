@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
 
-/// Fundo do app: base escura com três manchas elípticas e suaves,
-/// igual ao `radial-gradient` do protótipo (folio.html).
 class AppBackground extends StatelessWidget {
   const AppBackground({super.key, required this.child});
   final Widget child;

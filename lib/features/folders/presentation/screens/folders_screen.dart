@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'folders_controller.dart';
-import 'widgets/header_folders.dart';
 import 'widgets/sort_selector.dart';
+import 'widgets/tile_folder.dart';
 
 class FoldersScreen extends StatefulWidget {
   const FoldersScreen({super.key});
@@ -28,13 +28,36 @@ class _FoldersScreenState extends State<FoldersScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: HeaderFolders()),
-          SliverToBoxAdapter(child: SizedBox(height: 14)),
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: SortSelectorDelegate(controller),
+      // Cabeçalho + filtro ficam FORA da rolagem. Assim a lista termina
+      // exatamente embaixo deles, e nada passa por baixo (o fundo é
+      // transparente, então um header "pinned" deixaria ver a lista).
+      body: Column( 
+        children: [
+          SortSelector(controller),
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
+                  sliver: SliverGrid.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent: 225,
+                        ),
+                    itemCount: 10,
+                    itemBuilder: (context, index) {
+                      return TileFolder();
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
