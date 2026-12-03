@@ -10,6 +10,7 @@ import 'package:folio/features/folders/presentation/screens/widgets/sort_selecto
 import 'package:folio/features/folders/presentation/screens/widgets/tile_folder.dart';
 import 'package:folio/features/permission/presentation/screens/permission_access_screen.dart';
 import 'package:folio/features/read_device/domain/usecases/scan_device.dart';
+import 'package:folio/features/trash/presentation/screens/trash_screen.dart';
 import 'package:folio/features/read_device/presentation/widgets/scan_error_view.dart';
 import 'package:folio/shared/widgets/glass.dart';
 
@@ -62,11 +63,11 @@ class _FoldersScreenState extends State<FoldersScreen>
         listenable: Listenable.merge([
           _controller.isLoading,
           _controller.failure,
-        ]), 
+        ]),
         builder: (context, _) {
           if (_controller.failure.value != null) {
             return Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(24), 
               child: ScanErrorView(
                 isPermissionDenied: _controller.isPermissionDenied,
                 onBack: _controller.reload,
@@ -104,7 +105,16 @@ class _FoldersAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       centerTitle: false,
       toolbarHeight: 72,
-      actions: [_SearchToggle(controller), const SizedBox(width: 12)],
+      actions: [
+        _SearchToggle(controller),
+        IconButton(
+          tooltip: 'Lixeira',
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () =>
+              Navigator.of(context).push(FadeRoute(const TrashScreen())),
+        ),
+        const SizedBox(width: 12),
+      ],
     );
   }
 }

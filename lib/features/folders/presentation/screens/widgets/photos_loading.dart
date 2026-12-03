@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
+import 'package:folio/features/splash/presentation/widgets/loading_dots.dart';
 
 class PhotosLoading extends StatelessWidget {
   const PhotosLoading({super.key});
@@ -10,8 +11,8 @@ class PhotosLoading extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(color: AppColors.accent),
-          SizedBox(height: 20),
+          LoadingDots(),
+          SizedBox(height: 24),
           Text(
             'Carregando suas fotos…',
             style: TextStyle(fontSize: 16, color: AppColors.muted),

@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
+import 'package:folio/features/folder_images/presentation/screens/folder_images_screen.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/shared/widgets/glass.dart';
 
@@ -13,25 +15,30 @@ class TileFolder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassBox(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Center(
-              child: _CoverMosaic(
-                covers: row.covers,
-                showFavorite: row.isFavorites,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () =>
+          Navigator.of(context).push(FadeRoute(FolderImagesScreen(row))),
+      child: GlassBox(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Center(
+                child: _CoverMosaic(
+                  covers: row.covers,
+                  showFavorite: row.isFavorites,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: _FolderCaption(row),
-          ),
-        ],
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: _FolderCaption(row),
+            ),
+          ],
+        ),
       ),
     );
   }

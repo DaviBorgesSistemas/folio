@@ -95,7 +95,7 @@ bool _isIgnoredFolder(Directory folder, Directory parent, Directory root) {
 Future<_FolderImages> _readImages(Directory folder) async {
   final images = <File>[];
   await for (final entity in _listEntitiesIgnoringErrors(folder)) {
-    if (entity is File && _isImage(entity.path)) images.add(entity);
+    if (entity is File && isImagePath(entity.path)) images.add(entity);
   }
 
   var newest = <_DatedImage>[];
@@ -125,7 +125,7 @@ Future<_DatedImage> _dated(File image) async {
   }
 }
 
-bool _isImage(String path) {
+bool isImagePath(String path) {
   final dotIndex = path.lastIndexOf('.');
   if (dotIndex < 0) return false;
   return _imageExtensions.contains(path.substring(dotIndex + 1).toLowerCase());
