@@ -4,6 +4,159 @@ import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/shared/widgets/primary_button.dart';
 
+void openDialogPermissionAccess(
+  BuildContext context, {
+  required Future<void> Function() onConfirm,
+}) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    builder: (sheetContext) => _GlassSheet(
+      child: _PermissionExplanation(
+        onConfirm: () {
+          Navigator.of(sheetContext).pop();
+          onConfirm();
+        },
+      ),
+    ),
+  );
+}
+
+class _PermissionExplanation extends StatelessWidget {
+  const _PermissionExplanation({required this.onConfirm});
+
+  final VoidCallback onConfirm;
+
+  static const _bodyStyle = TextStyle(fontSize: 16, color: AppColors.muted);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        28,
+        24,
+        16 + MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.lock_outline, size: 40, color: AppColors.accent),
+          const SizedBox(height: 24),
+          const Text(
+            'Por que precisamos dessa permissão?',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 22,
+              letterSpacing: -0.44,
+              color: AppColors.text,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text.rich(
+            TextSpan(
+              text:
+                  'Devido às restrições do sistema, o Android 11 e versões superiores exigem ',
+              style: _bodyStyle,
+              children: [
+                TextSpan(
+                  text: '"Acesso a todos os arquivos" ',
+                  style: TextStyle(
+                    color: AppColors.accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                TextSpan(
+                  text: 'para listar as fotos e vídeos no seu dispositivo.',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text.rich(
+            TextSpan(
+              text:
+                  '1. Esta permissão será usada somente para acessar fotos e vídeos no seu dispositivo e ',
+              style: _bodyStyle,
+              children: [
+                TextSpan(
+                  text:
+                      'não permitirá que tenhamos acesso aos seus dados privados, garantindo a segurança de dados no seu dispositivo.',
+                  style: TextStyle(
+                    color: AppColors.accent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            '2. "Acesso a todos os arquivos" também é bastante considerado pelo Google. Qualquer app que solicite esta permissão precisa passar por um processo de avaliação rigoroso antes de ser disponibilizado no Google Play.',
+            style: _bodyStyle,
+          ),
+          const SizedBox(height: 24),
+          PrimaryButton(label: 'Vá agora', onPressed: onConfirm),
+          const SizedBox(height: 56),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlassSheet extends StatelessWidget {
+  const _GlassSheet({required this.child});
+
+  final Widget child;
+
+  static const _shape = _TopOutlineBorder();
+  static const _shadowColor = Color(0x59000000);
+  static const _blurSigma = 22.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        const Positioned.fill(
+          child: ClipPath(
+            clipper: _OutsideShapeClipper(_shape),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: _shape,
+                shadows: [
+                  BoxShadow(
+                    color: _shadowColor,
+                    offset: Offset(0, -10),
+                    blurRadius: 30,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        ClipPath(
+          clipper: const ShapeBorderClipper(shape: _shape),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
+            child: DecoratedBox(
+              decoration: const ShapeDecoration(
+                color: AppColors.glassBarTint,
+                shape: _shape,
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _TopOutlineBorder extends ShapeBorder {
   const _TopOutlineBorder({
     this.radius = 24,
@@ -13,10 +166,11 @@ class _TopOutlineBorder extends ShapeBorder {
   final double radius;
   final Color color;
 
-  static const _width = 1.0;
+  static const _strokeWidth = 1.0;
+  static const _topHighlightColor = Color(0x1FFFFFFF);
 
   @override
-  EdgeInsetsGeometry get dimensions => const EdgeInsets.only(top: _width);
+  EdgeInsetsGeometry get dimensions => const EdgeInsets.only(top: _strokeWidth);
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
@@ -31,35 +185,39 @@ class _TopOutlineBorder extends ShapeBorder {
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      getOuterPath(rect.deflate(_width), textDirection: textDirection);
+      getOuterPath(rect.deflate(_strokeWidth), textDirection: textDirection);
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    // Sombra interna do Figma (x 0, y 1, blur 0, branco a 12%): faixa de 1 px
-    // no topo, recortada pelo formato da folha.
+    _paintTopHighlight(canvas, rect);
+    _paintInsetOutline(canvas, rect);
+  }
+
+  void _paintTopHighlight(Canvas canvas, Rect rect) {
     canvas.save();
     canvas.clipPath(getOuterPath(rect));
     canvas.drawRect(
       Rect.fromLTWH(rect.left, rect.top, rect.width, 1),
-      Paint()..color = const Color(0x1FFFFFFF),
+      Paint()..color = _topHighlightColor,
     );
     canvas.restore();
+  }
 
-    // Traço centralizado em meio pixel para dentro: fica todo dentro da folha.
-    final r = rect.deflate(_width / 2);
-    final rad = Radius.circular(radius - _width / 2);
-    final path = Path()
-      ..moveTo(r.left, r.bottom)
-      ..lineTo(r.left, r.top + rad.y)
-      ..arcToPoint(Offset(r.left + rad.x, r.top), radius: rad)
-      ..lineTo(r.right - rad.x, r.top)
-      ..arcToPoint(Offset(r.right, r.top + rad.y), radius: rad)
-      ..lineTo(r.right, r.bottom);
+  void _paintInsetOutline(Canvas canvas, Rect rect) {
+    final inset = rect.deflate(_strokeWidth / 2);
+    final corner = Radius.circular(radius - _strokeWidth / 2);
+    final outline = Path()
+      ..moveTo(inset.left, inset.bottom)
+      ..lineTo(inset.left, inset.top + corner.y)
+      ..arcToPoint(Offset(inset.left + corner.x, inset.top), radius: corner)
+      ..lineTo(inset.right - corner.x, inset.top)
+      ..arcToPoint(Offset(inset.right, inset.top + corner.y), radius: corner)
+      ..lineTo(inset.right, inset.bottom);
     canvas.drawPath(
-      path,
+      outline,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = _width
+        ..strokeWidth = _strokeWidth
         ..color = color,
     );
   }
@@ -69,168 +227,31 @@ class _TopOutlineBorder extends ShapeBorder {
       _TopOutlineBorder(radius: radius * t, color: color);
 }
 
-class _GlassSheet extends StatelessWidget {
-  const _GlassSheet({required this.child});
-  final Widget child;
-
-  static const _shape = _TopOutlineBorder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned.fill(
-          child: ClipPath(
-            clipper: _OutsideShapeClipper(_shape),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: _shape,
-                shadows: const [
-                  BoxShadow(
-                    color: Color(0x59000000),
-                    offset: Offset(0, -10),
-                    blurRadius: 30,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        ClipPath(
-          clipper: const ShapeBorderClipper(shape: _shape),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: AppColors.glassBarTint,
-                shape: _shape,
-              ),
-              child: child,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Recorta tudo que está DENTRO da folha, deixando só a sombra que vaza fora.
 class _OutsideShapeClipper extends CustomClipper<Path> {
   const _OutsideShapeClipper(this.shape);
+
   final ShapeBorder shape;
+
+  static const _shadowOverflow = 80.0;
 
   @override
   Path getClip(Size size) {
-    final area = Path()
-      ..addRect(Rect.fromLTRB(-80, -80, size.width + 80, size.height));
+    final areaIncludingShadow = Path()
+      ..addRect(
+        Rect.fromLTRB(
+          -_shadowOverflow,
+          -_shadowOverflow,
+          size.width + _shadowOverflow,
+          size.height,
+        ),
+      );
     return Path.combine(
       PathOperation.difference,
-      area,
+      areaIncludingShadow,
       shape.getOuterPath(Offset.zero & size),
     );
   }
 
   @override
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-
-void openDialogPermissionAccess(
-  BuildContext context, {
-  required Future<void> Function() onTap,
-}) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true, // permite altura maior que metade da tela
-    useSafeArea: true,
-    backgroundColor: Colors.transparent, // o vidro é desenhado por _GlassSheet
-    elevation: 0,
-    builder: (ctx) {
-      return _GlassSheet(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            24,
-            28,
-            24,
-            16 + MediaQuery.of(ctx).viewInsets.bottom, // sobe com o teclado
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min, // altura se ajusta ao conteúdo
-            children: [
-              Icon(Icons.lock_outline, size: 40, color: Color(0XFFBFC2FF)),
-              SizedBox(height: 24),
-              Text(
-                'Por que precisamos dessa permissão?',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22,
-                  letterSpacing: -0.44,
-                  color: Color(0XFFE3E1E9),
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              SizedBox(height: 16),
-              Text.rich(
-                TextSpan(
-                  text:
-                      'Devido às restrições do sistema, o Android 11 e versões superiores exigem ',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Color(0XFFC5C5D0),
-                  ),
-                  children: [
-                    TextSpan(
-                      text: '"Acesso a todos os arquivos" ',
-                      style: TextStyle(
-                        color: Color(0XFFBFC2FF),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    TextSpan(
-                      text: 'para listar as fotos e vídeos no seu dispositivo.',
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 14),
-              Text.rich(
-                TextSpan(
-                  text:
-                      '1. Esta permissão será usada somente para acessar fotos e vídeos no seu dispositivo e ',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Color(0XFFC5C5D0),
-                  ),
-                  children: [
-                    TextSpan(
-                      text:
-                          'não permitirá que tenhamos acesso aos seus dados privados, garantindo a segurança de dados no seu dispositivo.',
-                      style: TextStyle(
-                        color: Color(0XFFBFC2FF),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 14),
-              Text(
-                '2. "Acesso a todos os arquivos" também é bastante considerado pelo Google. Qualquer app que solicite esta permissão precisa passar por um processo de avaliação rigoroso antes de ser disponibilizado no Google Play.',
-                style: TextStyle(fontSize: 16, color: Color(0XFFC5C5D0)),
-              ),
-              SizedBox(height: 24),
-              PrimaryButton(
-                label: 'Vá agora',
-                onPressed: () {
-                  Navigator.of(ctx).pop(); // fecha a folha antes de ir
-                  onTap();
-                },
-              ),
-              SizedBox(height: 56),
-            ],
-          ),
-        ),
-      );
-    },
-  );
 }

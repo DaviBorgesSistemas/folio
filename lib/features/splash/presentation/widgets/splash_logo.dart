@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:folio/core/theme/app_colors.dart';
-import 'package:folio/core/theme/app_fonts.dart';
 import 'package:folio/core/assets/app_images.dart';
 import 'package:folio/core/extensions/context_ext.dart';
+import 'package:folio/core/theme/app_colors.dart';
+import 'package:folio/core/theme/app_fonts.dart';
 
 class SplashLogo extends StatefulWidget {
   const SplashLogo({super.key, this.onDone});
 
-  /// Chamado quando a entrada (logo, nome e lema) termina.
   final VoidCallback? onDone;
 
   @override
@@ -16,35 +15,39 @@ class SplashLogo extends StatefulWidget {
 
 class _SplashLogoState extends State<SplashLogo>
     with SingleTickerProviderStateMixin {
-  static const _totalMs = 1200;
-  static const _curve = Cubic(0.16, 1, 0.3, 1);
+  static const _totalDurationMs = 1200;
+  static const _easing = Cubic(0.16, 1, 0.3, 1);
 
-  late final AnimationController _c = AnimationController(
+  late final AnimationController _entrance = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: _totalMs),
+    duration: const Duration(milliseconds: _totalDurationMs),
   );
 
-  late final Animation<double> _logo = _step(0, 900);
-  late final Animation<double> _word = _step(250, 1000);
-  late final Animation<double> _tagline = _step(450, 1200);
+  late final Animation<double> _logo = _stage(startMs: 0, endMs: 900);
+  late final Animation<double> _name = _stage(startMs: 250, endMs: 1000);
+  late final Animation<double> _tagline = _stage(startMs: 450, endMs: 1200);
 
-  /// Uma etapa da animação: começa em `startMs` e termina em `endMs`.
-  Animation<double> _step(int startMs, int endMs) => CurvedAnimation(
-    parent: _c,
-    curve: Interval(startMs / _totalMs, endMs / _totalMs, curve: _curve),
-  );
+  Animation<double> _stage({required int startMs, required int endMs}) =>
+      CurvedAnimation(
+        parent: _entrance,
+        curve: Interval(
+          startMs / _totalDurationMs,
+          endMs / _totalDurationMs,
+          curve: _easing,
+        ),
+      );
 
   @override
   void initState() {
     super.initState();
-    _c.forward().whenComplete(() {
+    _entrance.forward().whenComplete(() {
       if (mounted) widget.onDone?.call();
     });
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _entrance.dispose();
     super.dispose();
   }
 
@@ -65,7 +68,7 @@ class _SplashLogoState extends State<SplashLogo>
         ),
         const SizedBox(height: 20),
         _FadeUp(
-          animation: _word,
+          animation: _name,
           distance: 12,
           child: const Text(
             'Folio',
@@ -103,6 +106,7 @@ class _FadeUp extends StatelessWidget {
     required this.distance,
     required this.child,
   });
+
   final Animation<double> animation;
   final double distance;
   final Widget child;

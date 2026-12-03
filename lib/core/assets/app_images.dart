@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Imagens em PNG, JPG, WebP etc. (os SVGs ficam em `AppSvg`). Cada arquivo
-/// também precisa estar listado em `assets:` no `pubspec.yaml`.
-///
-/// ```dart
-/// AppImages.asset(AppImages.bg1, fit: BoxFit.cover)
-/// ```
 class AppImages {
   static const _images = 'assets/images';
 
@@ -16,13 +10,6 @@ class AppImages {
   static const bg4 = '$_images/bg4.png';
   static const bg5 = '$_images/bg5.png';
   static const bg6 = '$_images/bg6.png';
-  // Capa das pastas: 4 imagens que compõem o mosaico 2x2. Os cantos de fora
-  // já são arredondados no próprio PNG.
-  static const folderCover1 = '$_images/folder_cover_1.png';
-  static const folderCover2 = '$_images/folder_cover_2.png';
-  static const folderCover3 = '$_images/folder_cover_3.png';
-  static const folderCover4 = '$_images/folder_cover_4.png';
-  static const folioIcon = 'assets/icons/folio-icon-foreground.png';
 
   static const backgrounds = [bg1, bg2, bg3, bg4, bg5, bg6];
 
@@ -51,8 +38,6 @@ class AppSvg {
   static const albumOutline = '$_icons/album-outline.svg';
   static const iconTransparent = '$_icons/folio-transparent-icon.svg';
 
-  /// `size` define largura e altura juntas; `width`/`height` têm prioridade.
-  /// `color` pinta o desenho inteiro de uma cor só.
   static Widget asset(
     String path, {
     double? size,

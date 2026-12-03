@@ -1,40 +1,34 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:folio/features/read_device/domain/usecases/scan_device.dart';
+import 'package:folio/features/read_device/domain/entities/permission_denied_exception.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
+import 'package:folio/features/read_device/domain/usecases/scan_device.dart';
 
 class ReadDeviceController extends ChangeNotifier {
   ReadDeviceController(ScanDevice scanDevice) {
     _subscription = scanDevice().listen(
-      _onProgress, // chegou um novo ScanState
-      onDone: _onDone, // o Stream acabou sem erro
-      onError: _onError, // algo deu errado (ex.: sem permissão)
-      cancelOnError: true, // após um erro, para de escutar
+      _onProgress,
+      onDone: _onDone,
+      onError: _onError,
+      cancelOnError: true,
     );
   }
 
+  late final StreamSubscription<ScanState> _subscription;
+
   ScanState _state = ScanState.preparing;
   bool _isDone = false;
-  bool _hasFailed = false;
+  Object? _failure;
 
-  // EXPLICA: guardamos a "assinatura" do Stream para poder cancelá-la no
-  // dispose. Sem isso a leitura continuaria rodando depois de sair da tela.
-  StreamSubscription<ScanState>? _subscription;
-
-  // EXPLICA: a tela só LÊ estes getters. Os campos com "_" são privados, então
-  // só o controller consegue alterá-los.
   ScanState get state => _state;
-
-  /// A leitura terminou com sucesso.
   bool get isDone => _isDone;
-
-  /// A leitura falhou (ex.: sem permissão de acesso aos arquivos).
-  bool get hasFailed => _hasFailed;
+  bool get hasFailed => _failure != null;
+  bool get isPermissionDenied => _failure is PermissionDeniedException;
 
   void _onProgress(ScanState state) {
     _state = state;
-    notifyListeners(); // avisa a tela para se redesenhar
+    notifyListeners();
   }
 
   void _onDone() {
@@ -42,14 +36,14 @@ class ReadDeviceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _onError(Object _) {
-    _hasFailed = true;
+  void _onError(Object error) {
+    _failure = error;
     notifyListeners();
   }
 
   @override
   void dispose() {
-    _subscription?.cancel(); // para a leitura se a tela for fechada
+    _subscription.cancel();
     super.dispose();
   }
 }

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
 
-/// Três pontos que pulsam em sequência, como no protótipo (dotPulse):
-/// 1,8 s por ciclo, com 0,35 s de atraso entre um ponto e o próximo.
 class LoadingDots extends StatefulWidget {
   const LoadingDots({super.key});
 
@@ -13,8 +11,7 @@ class LoadingDots extends StatefulWidget {
 class _LoadingDotsState extends State<LoadingDots>
     with SingleTickerProviderStateMixin {
   static const _cycle = Duration(milliseconds: 1800);
-  // Atraso de cada ponto como fração do ciclo (0 s, 0,35 s e 0,7 s de 1,8 s).
-  static const _delays = [0.0, 0.35 / 1.8, 0.7 / 1.8];
+  static const _dotDelays = [0.0, 0.35 / 1.8, 0.7 / 1.8];
 
   late final AnimationController _loop = AnimationController(
     vsync: this,
@@ -34,22 +31,30 @@ class _LoadingDotsState extends State<LoadingDots>
       builder: (context, _) {
         return Row(
           mainAxisSize: MainAxisSize.min,
-          children: [for (final delay in _delays) _dot(_pulse(delay))],
+          children: [
+            for (final delay in _dotDelays) _Dot(pulse: _pulseAt(delay)),
+          ],
         );
       },
     );
   }
 
-  /// 0 = ponto apagado, 1 = ponto aceso. Sobe até a metade do ciclo e desce.
-  double _pulse(double delay) {
-    final t = ((_loop.value - delay) % 1.0 + 1.0) % 1.0;
-    final half = t < 0.5 ? t * 2 : (1 - t) * 2;
-    return Curves.easeInOut.transform(half);
+  double _pulseAt(double delay) {
+    final phase = ((_loop.value - delay) % 1.0 + 1.0) % 1.0;
+    final risingThenFalling = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+    return Curves.easeInOut.transform(risingThenFalling);
   }
+}
 
-  Widget _dot(double pulse) {
+class _Dot extends StatelessWidget {
+  const _Dot({required this.pulse});
+
+  final double pulse;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4), // 8 px entre pontos
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Transform.scale(
         scale: 1 + 0.18 * pulse,
         child: Container(

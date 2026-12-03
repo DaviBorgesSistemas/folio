@@ -1,15 +1,10 @@
-// EXPLICA: aqui mora a leitura de verdade do aparelho. É Dart puro: não
-// importa nenhum widget. Isso permite testar/trocar a leitura sem mexer na UI.
-
 import 'dart:io';
+import 'dart:math';
 
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 
-// EXPLICA: raiz do armazenamento interno do Android. Não lê cartão SD.
 const _storageRoot = '/storage/emulated/0';
-
-// EXPLICA: um arquivo conta como imagem se a extensão estiver neste conjunto.
-// Usar Set deixa o `contains` rápido.
+const _androidDataFolderName = 'Android';
 const _imageExtensions = {
   'jpg',
   'jpeg',
@@ -20,132 +15,120 @@ const _imageExtensions = {
   'heic',
   'heif',
 };
+const _emptyFoldersPerProgressUpdate = 25;
+const _maxCoversPerFolder = 4;
+const _statBatchSize = 64;
 
-/// A cada quantas pastas sem imagem a barra de progresso é atualizada
-/// (evita redesenhar a tela milhares de vezes à toa).
-const _progressStep = 25;
+typedef _DatedImage = ({String path, DateTime modified});
+typedef _FolderImages = ({int count, List<String> covers, DateTime? modified});
+final _unknownDate = DateTime.fromMillisecondsSinceEpoch(0);
 
-// EXPLICA: `Stream` é uma "fila de valores ao longo do tempo". `async*` +
-// `yield` permitem emitir um ScanState sempre que algo muda, e a tela escuta
-// e se redesenha a cada emissão. Diferente de um Future, que entrega um
-// único valor no fim.
-/// Lê o armazenamento, uma pasta por vez, emitindo o progresso.
-/// Só entram na lista as pastas que têm pelo menos uma imagem.
 Stream<ScanState> scanStorage() async* {
-  // EXPLICA: fase 1 ("preparando"). Lista TODAS as pastas antes de contar,
-  // porque só assim sabemos o total e podemos calcular a porcentagem. É essa
-  // etapa que demora e que mostra o loading na tela.
   final folders = await _listFolders(Directory(_storageRoot));
-
-  var found = 0;
   final rows = <ScanRow>[];
+  var imagesFound = 0;
 
-  // EXPLICA: função local que "tira uma foto" do progresso atual. Usa
-  // `List.of(rows)` para copiar a lista: se passássemos a mesma lista, o
-  // estado antigo mudaria junto com a lista e a tela não perceberia a mudança.
-  ScanState snapshot(int checked) => ScanState(
-    found: found,
-    progress: checked / folders.length,
+  ScanState snapshot(int foldersChecked) => ScanState(
+    found: imagesFound,
+    progress: foldersChecked / folders.length,
     rows: List.of(rows),
   );
 
-  // EXPLICA: primeira emissão com isPreparing = false. É isso que troca o
-  // loading pela lista na tela.
   yield snapshot(0);
 
-  // EXPLICA: fase 2. Conta as imagens de cada pasta, uma de cada vez.
-  for (var i = 0; i < folders.length; i++) {
-    final folder = folders[i];
-    final count = await _countImages(folder);
+  for (var index = 0; index < folders.length; index++) {
+    final folder = folders[index];
+    final images = await _readImages(folder);
 
-    // EXPLICA: pasta sem imagem não aparece na lista. Só atualizamos a barra
-    // de vez em quando (a cada _progressStep) para não redesenhar a tela
-    // milhares de vezes. `continue` pula para a próxima pasta.
-    if (count == 0) {
-      if (i % _progressStep == 0) yield snapshot(i);
+    if (images.count == 0) {
+      if (index % _emptyFoldersPerProgressUpdate == 0) yield snapshot(index);
       continue;
     }
 
     final name = _baseName(folder.path);
 
-    // EXPLICA: 1º passo da pasta: entra na lista "em andamento" (isDone: false),
-    // com spinner e contagem 0.
     rows.add(ScanRow(name: name, path: folder.path, count: 0, isDone: false));
-    yield snapshot(i);
+    yield snapshot(index);
 
-    // EXPLICA: 2º passo: troca a mesma linha pela versão concluída, com o ✓ e
-    // a contagem final. `rows.length - 1` é a posição da última linha.
-    found += count;
+    imagesFound += images.count;
     rows[rows.length - 1] = ScanRow(
       name: name,
       path: folder.path,
-      count: count,
+      count: images.count,
       isDone: true,
+      covers: images.covers,
+      modified: images.modified,
     );
-    yield snapshot(i + 1);
+    yield snapshot(index + 1);
   }
 
-  // EXPLICA: garante 100% no fim, mesmo que as últimas pastas fossem vazias.
   yield snapshot(folders.length);
 }
 
-/// Lista todas as pastas do armazenamento, ignorando as ocultas (que começam
-/// com ".") e a pasta `Android` (dados privados de outros apps).
-Future<List<Directory>> _listFolders(Directory root) async {
-  final all = <Directory>[root];
+Stream<FileSystemEntity> _listEntitiesIgnoringErrors(Directory folder) =>
+    folder.list(followLinks: false).handleError((_) {});
 
-  // EXPLICA: percorre a árvore de pastas sem recursão, usando uma fila
-  // (`pending`). Tira uma pasta, olha o que tem dentro, e empilha as
-  // subpastas para visitar depois. Termina quando a fila esvazia.
+Future<List<Directory>> _listFolders(Directory root) async {
+  final folders = <Directory>[root];
   final pending = <Directory>[root];
 
   while (pending.isNotEmpty) {
     final parent = pending.removeLast();
-    try {
-      // EXPLICA: `followLinks: false` evita entrar em atalhos (links
-      // simbólicos), que poderiam criar um loop infinito.
-      await for (final entity in parent.list(followLinks: false)) {
-        if (entity is! Directory) continue; // só interessam as pastas
-        if (_shouldSkip(entity, parent, root)) continue;
-        all.add(entity);
-        pending.add(entity);
-      }
-    } catch (_) {
-      // EXPLICA: algumas pastas do sistema não deixam ler. Em vez de quebrar
-      // a leitura inteira, ignoramos e seguimos para a próxima.
+    await for (final entity in _listEntitiesIgnoringErrors(parent)) {
+      if (entity is! Directory) continue;
+      if (_isIgnoredFolder(entity, parent, root)) continue;
+      folders.add(entity);
+      pending.add(entity);
     }
   }
-  return all;
+  return folders;
 }
 
-bool _shouldSkip(Directory folder, Directory parent, Directory root) {
+bool _isIgnoredFolder(Directory folder, Directory parent, Directory root) {
   final name = _baseName(folder.path);
   final isHidden = name.startsWith('.');
-  // EXPLICA: `Android/` só é ignorada na raiz. Lá ficam dados privados de
-  // outros apps, que não são galeria e deixariam a leitura muito mais lenta.
-  final isAndroidData = parent.path == root.path && name == 'Android';
+  final isAndroidData =
+      parent.path == root.path && name == _androidDataFolderName;
   return isHidden || isAndroidData;
 }
 
-/// Conta as imagens que estão direto dentro da pasta (sem as subpastas).
-Future<int> _countImages(Directory folder) async {
-  var count = 0;
-  try {
-    await for (final entity in folder.list(followLinks: false)) {
-      if (entity is File && _isImage(entity.path)) count++;
-    }
-  } catch (_) {
-    // pasta sem permissão de leitura: conta o que deu para ler
+Future<_FolderImages> _readImages(Directory folder) async {
+  final images = <File>[];
+  await for (final entity in _listEntitiesIgnoringErrors(folder)) {
+    if (entity is File && _isImage(entity.path)) images.add(entity);
   }
-  return count;
+
+  var newest = <_DatedImage>[];
+  for (var start = 0; start < images.length; start += _statBatchSize) {
+    final end = min(start + _statBatchSize, images.length);
+    final batch = await Future.wait(images.sublist(start, end).map(_dated));
+    newest = _keepNewest([...newest, ...batch]);
+  }
+
+  return (
+    count: images.length,
+    covers: [for (final image in newest) image.path],
+    modified: newest.isEmpty ? null : newest.first.modified,
+  );
+}
+
+List<_DatedImage> _keepNewest(List<_DatedImage> images) {
+  images.sort((a, b) => b.modified.compareTo(a.modified));
+  return images.take(_maxCoversPerFolder).toList();
+}
+
+Future<_DatedImage> _dated(File image) async {
+  try {
+    return (path: image.path, modified: (await image.stat()).modified);
+  } catch (_) {
+    return (path: image.path, modified: _unknownDate);
+  }
 }
 
 bool _isImage(String path) {
-  final dot = path.lastIndexOf('.');
-  if (dot < 0) return false; // arquivo sem extensão
-  return _imageExtensions.contains(path.substring(dot + 1).toLowerCase());
+  final dotIndex = path.lastIndexOf('.');
+  if (dotIndex < 0) return false;
+  return _imageExtensions.contains(path.substring(dotIndex + 1).toLowerCase());
 }
 
-// EXPLICA: pega o último pedaço do caminho ("/a/b/WhatsApp" -> "WhatsApp").
-// Aceita "/" e "\" para funcionar em qualquer sistema.
-String _baseName(String path) => path.split(RegExp(r'[\\/]')).last;
+String _baseName(String path) => path.split(RegExp(r'[\/]')).last;

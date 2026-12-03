@@ -3,6 +3,7 @@ import 'package:folio/core/theme/app_colors.dart';
 
 class AppBackground extends StatelessWidget {
   const AppBackground({super.key, required this.child});
+
   final Widget child;
 
   @override
@@ -19,52 +20,87 @@ class AppBackground extends StatelessWidget {
 }
 
 class _Glow {
-  const _Glow(this.x, this.y, this.rx, this.ry, this.color);
-  final double x, y; // centro, em fração da tela
-  final double rx, ry; // raios, em fração da largura e da altura
+  const _Glow({
+    required this.centerX,
+    required this.centerY,
+    required this.radiusX,
+    required this.radiusY,
+    required this.color,
+  });
+
+  final double centerX;
+  final double centerY;
+  final double radiusX;
+  final double radiusY;
   final Color color;
 }
 
 class _GlowPainter extends CustomPainter {
   const _GlowPainter();
 
-  // Mesmos valores do CSS: elipse "rx ry at x y", transparente aos 70%.
+  static const _fadeOutStop = 0.7;
   static const _glows = [
-    _Glow(0.08, 0.00, 0.70, 0.38, AppColors.blobViolet),
-    _Glow(1.00, 0.28, 0.55, 0.34, AppColors.blobPink),
-    _Glow(0.20, 1.00, 0.70, 0.40, AppColors.blobTeal),
+    _Glow(
+      centerX: 0.08,
+      centerY: 0.00,
+      radiusX: 0.70,
+      radiusY: 0.38,
+      color: AppColors.blobViolet,
+    ),
+    _Glow(
+      centerX: 1.00,
+      centerY: 0.28,
+      radiusX: 0.55,
+      radiusY: 0.34,
+      color: AppColors.blobPink,
+    ),
+    _Glow(
+      centerX: 0.20,
+      centerY: 1.00,
+      radiusX: 0.70,
+      radiusY: 0.40,
+      color: AppColors.blobTeal,
+    ),
   ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = AppColors.bg);
-
-    for (final g in _glows) {
-      final center = Offset(size.width * g.x, size.height * g.y);
-      // Gradiente circular de raio 1, esticado para virar elipse.
-      final m = Matrix4.identity()
-        ..translateByDouble(center.dx, center.dy, 0, 1)
-        ..scaleByDouble(size.width * g.rx, size.height * g.ry, 1, 1);
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = RadialGradient(
-            radius: 1,
-            colors: [g.color, g.color.withValues(alpha: 0)],
-            stops: const [0, 0.7],
-            transform: _MatrixTransform(m),
-          ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)),
-      );
+    final screen = Offset.zero & size;
+    canvas.drawRect(screen, Paint()..color = AppColors.bg);
+    for (final glow in _glows) {
+      canvas.drawRect(screen, _glowPaint(glow, size));
     }
+  }
+
+  Paint _glowPaint(_Glow glow, Size size) {
+    final center = Offset(
+      size.width * glow.centerX,
+      size.height * glow.centerY,
+    );
+    final unitCircleToEllipse = Matrix4.identity()
+      ..translateByDouble(center.dx, center.dy, 0, 1)
+      ..scaleByDouble(
+        size.width * glow.radiusX,
+        size.height * glow.radiusY,
+        1,
+        1,
+      );
+    return Paint()
+      ..shader = RadialGradient(
+        radius: 1,
+        colors: [glow.color, glow.color.withValues(alpha: 0)],
+        stops: const [0, _fadeOutStop],
+        transform: _MatrixGradientTransform(unitCircleToEllipse),
+      ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1));
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _MatrixTransform extends GradientTransform {
-  const _MatrixTransform(this.matrix);
+class _MatrixGradientTransform extends GradientTransform {
+  const _MatrixGradientTransform(this.matrix);
+
   final Matrix4 matrix;
 
   @override

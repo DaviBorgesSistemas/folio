@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:folio/core/theme/app_fonts.dart';
 import 'package:folio/core/assets/app_images.dart';
+import 'package:folio/core/theme/app_fonts.dart';
 import 'package:folio/shared/widgets/glass.dart';
 
-/// Cabeçalho da marca: ícone em vidro (36 x 36) e o nome "FOLIO".
-/// É um AppBar de verdade, então respeita a barra de status do sistema.
 class FolioAppBar extends StatelessWidget implements PreferredSizeWidget {
   const FolioAppBar({super.key});
 

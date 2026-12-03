@@ -10,8 +10,8 @@ class ScanHeader extends StatelessWidget {
 
   String get _subtitle {
     if (state.isPreparing) return 'imagens encontradas';
-    final n = state.folderCount;
-    return 'imagens encontradas em $n ${n == 1 ? 'pasta' : 'pastas'}';
+    final folders = pluralize(state.folderCount, 'pasta', 'pastas');
+    return 'imagens encontradas em ${state.folderCount} $folders';
   }
 
   @override
@@ -29,7 +29,7 @@ class ScanHeader extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          fmt(state.found),
+          formatCount(state.found),
           style: const TextStyle(
             fontSize: 64,
             fontWeight: FontWeight.w800,

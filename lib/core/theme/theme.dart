@@ -11,7 +11,7 @@ ThemeData buildTheme() {
   );
   return base.copyWith(
     scaffoldBackgroundColor: Colors.transparent,
-    pageTransitionsTheme: fadePageTransitions, // fade em toda troca de tela
+    pageTransitionsTheme: fadePageTransitions,
     colorScheme: const ColorScheme.dark(
       primary: AppColors.accent,
       onPrimary: AppColors.onAccent,

@@ -10,12 +10,10 @@ class PermissionAccessController {
 
   final ValueNotifier<bool> granted = ValueNotifier(false);
 
-  /// Lê o status atual da permissão e atualiza [granted].
   Future<void> refresh() async {
     granted.value = await _repository.isGranted();
   }
 
-  /// Abre a tela de configurações para o usuário ativar a permissão.
   Future<void> requestPermission() async {
     await _repository.request();
     await refresh();

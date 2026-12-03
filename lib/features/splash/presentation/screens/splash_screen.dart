@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/extensions/context_ext.dart';
 import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/features/folders/presentation/screens/folders_screen.dart';
 import 'package:folio/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:folio/features/splash/presentation/widgets/loading_dots.dart';
-import 'package:folio/core/di/service_locator.dart';
-import 'package:folio/features/welcome/presentation/screens/welcome_screen.dart';
 import 'package:folio/features/splash/presentation/widgets/splash_logo.dart';
+import 'package:folio/features/welcome/presentation/screens/welcome_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,34 +17,34 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c;
-  late final Animation<double> _dotsExitOpacity;
+  late final AnimationController _exitController;
+  late final Animation<double> _dotsOpacity;
 
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(
+    _exitController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    _dotsExitOpacity = Tween<double>(
+    _dotsOpacity = Tween<double>(
       begin: 1,
       end: 0,
-    ).animate(CurvedAnimation(parent: _c, curve: Curves.easeOut));
+    ).animate(CurvedAnimation(parent: _exitController, curve: Curves.easeOut));
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _exitController.dispose();
     super.dispose();
   }
 
-  Future<void> _leave() async {
-    final onboarding = getIt<OnboardingRepository>();
-    final completed = await onboarding.isCompleted();
-    await _c.forward();
+  Future<void> _openNextScreen() async {
+    final onboardingCompleted = await getIt<OnboardingRepository>()
+        .isCompleted();
+    await _exitController.forward();
     if (!mounted) return;
-    final Widget next = completed
+    final Widget next = onboardingCompleted
         ? const FoldersScreen()
         : const WelcomeScreen();
     Navigator.of(context).pushReplacement(FadeRoute(next));
@@ -57,7 +57,7 @@ class _SplashScreenState extends State<SplashScreen>
         children: [
           Align(
             alignment: Alignment.center,
-            child: SplashLogo(onDone: _leave),
+            child: SplashLogo(onDone: _openNextScreen),
           ),
           Positioned(
             left: 0,
@@ -65,7 +65,7 @@ class _SplashScreenState extends State<SplashScreen>
             bottom: 56 + context.safeBottom,
             child: Center(
               child: FadeTransition(
-                opacity: _dotsExitOpacity,
+                opacity: _dotsOpacity,
                 child: const LoadingDots(),
               ),
             ),

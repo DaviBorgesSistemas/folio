@@ -1,26 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/core/theme/app_colors.dart';
-import 'package:folio/features/welcome/presentation/widgets/founded_images_tile.dart';
+import 'package:folio/features/permission/presentation/screens/permission_access_screen.dart';
+import 'package:folio/features/welcome/presentation/widgets/found_images_tile.dart';
 import 'package:folio/shared/widgets/app_snack_bar.dart';
 import 'package:folio/shared/widgets/folio_app_bar.dart';
-
-import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/shared/widgets/primary_button.dart';
-import 'package:folio/features/permission/presentation/screens/permission_access_screen.dart';
 
-class WelcomeScreen extends StatefulWidget {
+class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
-  @override
-  State<WelcomeScreen> createState() => _WelcomeScreenState();
-}
+  void _openPermissionScreen(BuildContext context) {
+    Navigator.of(
+      context,
+    ).pushReplacement(FadeRoute(const PermissionAccessScreen()));
+  }
 
-class _WelcomeScreenState extends State<WelcomeScreen> {
-  Future<void> _allow(BuildContext context) async => Navigator.of(
-    context,
-  ).pushReplacement(FadeRoute(const PermissionAccessScreen()));
-
-  void _notNow(BuildContext context) {
+  void _warnAccessIsRequired(BuildContext context) {
     AppSnackBar.show(
       context,
       'Sem acesso às fotos, o Folio não consegue listar as pastas',
@@ -35,10 +31,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FoundedImagesTile(),
+          const FoundImagesTile(),
           const Spacer(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+          const _ScreenPadding(
             child: Text(
               'Suas fotos,\nseparadas por pasta',
               style: TextStyle(
@@ -49,50 +44,67 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
             ),
           ),
-          SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+          const SizedBox(height: 10),
+          const _ScreenPadding(
             child: Text(
               'O Folio lê as imagens do seu celular e mostra cada pasta em um só lugar.',
               style: TextStyle(fontSize: 16, color: AppColors.muted),
             ),
           ),
-          SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+          const SizedBox(height: 24),
+          const _ScreenPadding(
             child: Column(
+              spacing: 12,
               children: [
-                _row('Encontra todas as pastas com imagens'),
-                const SizedBox(height: 12),
-                _row('Mostra quantas imagens há em cada uma'),
-                const SizedBox(height: 12),
-                _row('Não apaga nem move nada sem você pedir'),
+                _Benefit('Encontra todas as pastas com imagens'),
+                _Benefit('Mostra quantas imagens há em cada uma'),
+                _Benefit('Não apaga nem move nada sem você pedir'),
               ],
             ),
           ),
-          SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+          const SizedBox(height: 24),
+          _ScreenPadding(
             child: PrimaryButton(
               label: 'Permitir acesso às fotos',
               icon: Icons.photo_library_outlined,
-              onPressed: () => _allow(context),
+              onPressed: () => _openPermissionScreen(context),
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           PrimaryButton.transparent(
             label: 'Agora não',
-            onPressed: () => _notNow(context),
+            onPressed: () => _warnAccessIsRequired(context),
           ),
-          SizedBox(height: 56),
+          const SizedBox(height: 56),
         ],
       ),
     );
   }
+}
 
-  Widget _row(String title) {
+class _ScreenPadding extends StatelessWidget {
+  const _ScreenPadding({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: child,
+    );
+  }
+}
+
+class _Benefit extends StatelessWidget {
+  const _Benefit(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      spacing: 12,
       children: [
         Container(
           height: 20,
@@ -101,10 +113,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             shape: BoxShape.circle,
             color: AppColors.accent.withValues(alpha: 0.15),
           ),
-          child: Icon(Icons.check, size: 12, color: AppColors.accent),
+          child: const Icon(Icons.check, size: 12, color: AppColors.accent),
         ),
-        SizedBox(width: 12),
-        Text(title, style: TextStyle(fontSize: 16, color: AppColors.text)),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 16, color: AppColors.text),
+        ),
       ],
     );
   }

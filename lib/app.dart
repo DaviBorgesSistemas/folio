@@ -12,8 +12,7 @@ class FolioApp extends StatelessWidget {
       title: 'Folio',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      builder: (context, child) =>
-          AppBackground(child: child!), // fundo do vidro
+      builder: (context, child) => AppBackground(child: child!),
       home: const SplashScreen(),
     );
   }

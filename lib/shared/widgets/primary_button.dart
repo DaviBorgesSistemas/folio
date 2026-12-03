@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
 
 class PrimaryButton extends StatelessWidget {
-  /// Botão preenchido com a cor `accent`.
   const PrimaryButton({
     super.key,
     required this.label,
@@ -10,7 +9,6 @@ class PrimaryButton extends StatelessWidget {
     this.icon,
   }) : filled = true;
 
-  /// Botão de fundo transparente, com texto e borda `accent`.
   const PrimaryButton.transparent({
     super.key,
     required this.label,
@@ -23,11 +21,11 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool filled;
 
-  static const _onAccent = Color(0XFF4A4E83);
+  static const _disabledOpacity = 0.55;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = filled ? _onAccent : AppColors.accent;
+    final foreground = filled ? AppColors.onAccentStrong : AppColors.accent;
 
     return SizedBox(
       width: double.infinity,
@@ -38,9 +36,11 @@ class PrimaryButton extends StatelessWidget {
           backgroundColor: filled ? AppColors.accent : Colors.transparent,
           foregroundColor: foreground,
           disabledBackgroundColor: filled
-              ? AppColors.accent.withValues(alpha: 0.55)
+              ? AppColors.accent.withValues(alpha: _disabledOpacity)
               : Colors.transparent,
-          disabledForegroundColor: foreground.withValues(alpha: 0.55),
+          disabledForegroundColor: foreground.withValues(
+            alpha: _disabledOpacity,
+          ),
           elevation: 0,
           shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
