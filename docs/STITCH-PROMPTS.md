@@ -189,13 +189,13 @@ Also design the SEARCH state as a second frame: the search icon toggled, and und
 ## 4. Dentro da pasta
 
 ```
-Design the FOLDER CONTENTS screen of "Folio" (mobile 390x844, dark, Brazilian Portuguese), same design system (Material 3 + glassmorphism): base #121318 with soft blurred color glows, primary #BFC2FF, glass fill rgba(255,255,255,.07), strong glass rgba(34,35,44,.62), glass border rgba(255,255,255,.14), 22px backdrop blur. Show FOUR frames.
+Design the FOLDER CONTENTS screen of "Folio" (mobile 390x844, dark, Brazilian Portuguese), same design system (Material 3 + glassmorphism): base #121318 with soft blurred color glows, primary #BFC2FF, glass fill rgba(255,255,255,.07), strong glass rgba(34,35,44,.62), glass border rgba(255,255,255,.14), 22px backdrop blur. Show SIX frames.
 
 FRAME A — normal:
 - Top bar 64px: 44px circular back arrow button; a two-line title: folder name "WhatsApp" 20px bold with "1.335 imagens" under it in 13px muted; on the right a 44px circular three-dots button.
 - Photo grid: 3 columns, square tiles with 12px radius, 4px gaps, 8px side padding. 18 stylized landscape/abstract photos with varied palettes. Three tiles show a small primary filled heart at the bottom-right corner (favorites) with a subtle dark shadow for legibility. The photos themselves are not glass.
 
-FRAME B — menu open: same screen with a transparent scrim and a 236px strong-glass menu (24px radius, 8px padding) anchored at the top-right under the three-dots button, with two rows (52px tall, 22px icon, 16px label): check icon "Selecionar" and back-arrow icon "Mais antigas primeiro".
+FRAME B — menu open: same screen with a transparent scrim and a 236px strong-glass menu (24px radius, 8px padding) anchored at the top-right under the three-dots button, with three rows (52px tall, 22px icon, 16px label): check icon "Selecionar", sort icon (lines with a down arrow) "Ordenar por" and split-columns icon "Colunas exibidas". There is no "Fixar pasta" and no "Bloquear" in this menu.
 
 FRAME C — selection mode:
 - Top bar: 44px close (X) button and the title "3 selecionadas" (20px bold).
@@ -203,6 +203,10 @@ FRAME C — selection mode:
 - A FLOATING glass action bar, detached from the edges (14px side and bottom margin), 68px tall, 28px radius, strong glass with a glass border and soft shadow, two equal columns, each an icon above an 11px label: heart "Favoritar" and trash "Excluir" in danger #FFB4AB. The grid scrolls underneath it, visible through the blur.
 
 FRAME D — after deleting (no confirmation dialog is used): the grid without the 3 deleted photos and, above the bottom, a Material 3 snackbar pill (fill #E3E1E9, text #121318, 14px semibold): "3 imagens excluídas" with a "Desfazer" action button on its right (36px pill, bold 14px text #3B3E8F on a light violet tint).
+
+FRAME E — "Ordenar por" dialog over a dimmed grid (scrim rgba(0,0,0,.62)): centered strong-glass dialog, 28px radius, 24px padding, 24px side margins. Title "Ordenar por" 22px extra-bold. Four radio rows (52px tall, 17px semibold label, 30px circular radio on the right): "Data de criação" (selected: label primary #BFC2FF and a solid primary circle with a dark check), "Nome", "Tamanho", "Última modificação" (unselected = 2px muted-border empty circle). A 1px divider, then two more radio rows: "Ascendente" and "Decrescente" (one selected). Right-aligned pills at the bottom: "Cancelar" (neutral rgba(255,255,255,.10)) and "OK" (primary, dark text).
+
+FRAME F — "Colunas exibidas" bottom sheet over the dimmed grid: strong glass, 28px top radius, padding 28/24, title "Colunas exibidas" 22px extra-bold, five radio rows in the same style as frame E: "2 colunas", "3 colunas" (selected), "4 colunas", "5 colunas", "6 colunas". Selecting one applies at once and closes the sheet; the grid then uses that many columns.
 
 Empty state variant: centered muted text "Esta pasta está vazia."
 

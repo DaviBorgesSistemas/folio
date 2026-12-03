@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizador — Renomear</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#121318',
+        'on-background': '#E3E1E9',
+        'stage': '#0A0A0B',
+        'canvas-outer': '#07070A',
+        'surface': '#1E1F25',
+        'on-surface': '#E3E1E9',
+        'surface-raised': '#292A31',
+        'on-surface-muted': '#C5C5D0',
+        'outline': '#44454F',
+        'primary': '#BFC2FF',
+        'on-primary': '#272A78',
+        'secondary-container': '#3F4165',
+        'on-secondary-container': '#DFE0FF',
+        'danger': '#FFB4AB',
+        'on-danger': '#690005',
+        'snackbar': '#E3E1E9',
+        'on-snackbar': '#121318',
+        'snackbar-action-text': '#3B3E8F',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '12px',
+        'DEFAULT': '12px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'collage-gap': '2px',
+        'grid-gap': '4px',
+        'label-inset': '6px',
+        'grid-padding': '8px',
+        'bar-margin': '14px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'sheet-y': '28px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'button': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-num': ['64px', { lineHeight: '70px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-num-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'screen-title': ['34px', { lineHeight: '40px', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'screen-title-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'sheet-title': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'topbar-title': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'button-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'item-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'menu-label': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-ghost': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'snackbar-reveal': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'snackbar-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'snackbar-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .glass-strong {
+      background: rgba(34, 35, 44, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .glass-normal {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .folio-scrim { background: rgba(0, 0, 0, 0.62); }
+    .pill-neutral { background: rgba(255, 255, 255, 0.10); }
+  </style>
+</head>
+<body class="bg-stage text-on-surface antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[884px] w-full bg-stage overflow-hidden flex items-center justify-center px-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Underlying Photo -->
+    <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 aspect-video overflow-hidden pointer-events-none" aria-hidden="true">
+      <div class="w-full h-full" style="background: linear-gradient(180deg, #FFD6BC 0%, #FF967D 38%, #E56A75 64%, #5B2E64 100%);"></div>
+    </div>
+
+    <!-- Scrim -->
+    <div class="absolute inset-0 folio-scrim z-10" aria-hidden="true"></div>
+
+    <!-- Centered Strong-Glass Dialog (28px radius, 24px padding, 24px side margins) -->
+    <!-- COMPONENT: modal-standard -->
+    <dialog open data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="rename-dialog-title" class="relative z-20 m-0 w-full rounded-xl glass-strong p-gutter-lg text-on-surface flex flex-col gap-5">
+      <header>
+        <h1 id="rename-dialog-title" data-design-text-token="sheet-title" class="font-display text-sheet-title text-on-surface">
+          Renomear
+        </h1>
+      </header>
+
+      <!-- 48px Fully Rounded Glass Text Input with Primary Focus Ring -->
+      <div class="w-full h-[48px] rounded-full glass-normal px-gutter-md ring-2 ring-primary flex items-center">
+        <input type="text" value="IMG_4821.jpg" aria-label="Nome do arquivo" class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-on-surface focus:ring-0 focus:outline-none">
+      </div>
+
+      <!-- Right-aligned 48px Pill Actions -->
+      <footer class="flex items-center justify-end gap-2">
+        <button type="button" class="h-[48px] px-5 rounded-full pill-neutral text-on-surface flex items-center justify-center hover:bg-on-surface/15">
+          <span data-design-text-token="button-ghost" class="font-button text-button-ghost">Cancelar</span>
+        </button>
+        <button type="button" class="h-[48px] px-6 rounded-full bg-primary text-on-primary flex items-center justify-center hover:opacity-90">
+          <span data-design-text-token="button-ghost" class="font-button text-button-ghost">OK</span>
+        </button>
+      </footer>
+    </dialog>
+
+  </div>
+
+
+</body></html>

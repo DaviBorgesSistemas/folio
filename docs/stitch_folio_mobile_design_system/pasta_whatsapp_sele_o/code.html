@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pasta WhatsApp — Seleção</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#121318',
+        'on-background': '#E3E1E9',
+        'stage': '#0A0A0B',
+        'canvas-outer': '#07070A',
+        'surface': '#1E1F25',
+        'on-surface': '#E3E1E9',
+        'surface-raised': '#292A31',
+        'on-surface-muted': '#C5C5D0',
+        'outline': '#44454F',
+        'primary': '#BFC2FF',
+        'on-primary': '#272A78',
+        'secondary-container': '#3F4165',
+        'on-secondary-container': '#DFE0FF',
+        'danger': '#FFB4AB',
+        'on-danger': '#690005',
+        'snackbar': '#E3E1E9',
+        'on-snackbar': '#121318',
+        'snackbar-action-text': '#3B3E8F',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '12px',
+        'DEFAULT': '12px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'collage-gap': '2px',
+        'grid-gap': '4px',
+        'label-inset': '6px',
+        'grid-padding': '8px',
+        'bar-margin': '14px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'sheet-y': '28px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'button': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-num': ['64px', { lineHeight: '70px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-num-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'screen-title': ['34px', { lineHeight: '40px', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'screen-title-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'sheet-title': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'topbar-title': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'button-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'item-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'menu-label': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-ghost': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'snackbar-reveal': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'snackbar-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'snackbar-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .folio-ambient-bg {
+      background-color: #121318;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(122, 128, 255, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 96% 28%, rgba(255, 128, 190, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 12% 90%, rgba(60, 200, 210, 0.20) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+    .glass-strong {
+      background: rgba(34, 35, 44, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .select-circle-unselected {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 2px solid #FFFFFF;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .select-circle-selected {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #BFC2FF;
+      color: #272A78;
+    }
+    .fav-heart-shadow {
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.65));
+    }
+    .bar-label {
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[884px] w-full folio-ambient-bg pb-[96px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar (64px) Selection Mode -->
+    <header class="h-[64px] px-grid-padding flex items-center gap-2">
+      <button type="button" aria-label="Cancelar seleção" class="w-[44px] h-[44px] rounded-full bg-transparent text-on-surface flex items-center justify-center shrink-0 hover:bg-on-surface/10">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18"></path><path d="M6 6l12 12"></path>
+        </svg>
+      </button>
+      <h1 data-design-text-token="topbar-title" class="font-title text-topbar-title text-on-surface">3 selecionadas</h1>
+    </header>
+
+    <!-- 3-Column Photo Grid (3 selected at 60% opacity, 2 favorites) -->
+    <main class="px-grid-padding mt-1 grid grid-cols-3 gap-grid-gap">
+      <!-- 1: Selected + Favorite -->
+      <button type="button" aria-pressed="true" aria-label="Foto 1 selecionada" class="relative aspect-square rounded-sm overflow-hidden">
+        <div class="w-full h-full opacity-60" style="background: linear-gradient(180deg, #FFD2B8 0%, #FF7A70 58%, #5B2E48 100%);"></div>
+        <span class="absolute top-2 left-2 select-circle-selected flex items-center justify-center" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>
+        <span class="absolute bottom-2 right-2 text-primary fav-heart-shadow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></span>
+      </button>
+
+      <!-- 2: Unselected -->
+      <button type="button" aria-pressed="false" aria-label="Foto 2" class="relative aspect-square rounded-sm overflow-hidden">
+        <div class="w-full h-full" style="background: linear-gradient(180deg, #16224E 0%, #2C427B 65%, #12172D 100%);"></div>
+        <span class="absolute top-2 left-2 select-circle-unselected" aria-hidden="true"></span>
+      </button>
+
+      <!-- 3: Selected -->
+      <button type="button" aria-pressed="true" aria-label="Foto 3 selecionada" class="relative aspect-square rounded-sm overflow-hidden">
+        <div class="w-full h-full opacity-60" style="background: linear-gradient(180deg, #F7C873 0%, #E58C5A 55%, #8D3E2D 100%);"></div>
+        <span class="absolute top-2 left-2 select-circle-selected flex items-center justify-center" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>
+      </button>
+
+      <!-- 4: Unselected -->
+      <button type="button" aria-pressed="false" aria-label="Foto 4" class="relative aspect-square rounded-sm overflow-hidden">
+        <div class="w-full h-full" style="background: linear-gradient(160deg, #A3E4DF 0%, #F5C3D6 100%);"></div>
+        <span class="absolute top-2 left-2 select-circle-unselected" aria-hidden="true"></span>
+      </button>
+
+      <!-- 5: Unselected + Favorite -->
+      <button type="button" aria-pressed="false" aria-label="Foto 5" class="relative aspect-square rounded-sm overflow-hidden">
+        <div class="w-full h-full" style="background: linear-gradient(180deg, #0E2B38 0%, #164857 70%, #091821 100%);"></div>
+        <span class="absolute top-2 left-2 select-circle-unselected" aria-hidden="true"></span>
+        <span class="absolute bottom-2 right-2 text-primary fav-heart-shadow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></span>
+      </button>
+
+      <!-- 6: Selected -->
+      <button type="button" aria-pressed="true" aria-label="Foto 6 selecionada" class="relative aspect-square rounded-sm overflow-hidden">
+        <div class="w-full h-full opacity-60" style="background: linear-gradient(180deg, #432371 0%, #A83279 65%, #D38312 100%);"></div>
+        <span class="absolute top-2 left-2 select-circle-selected flex items-center justify-center" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>
+      </button>
+
+      <!-- 7-18 Unselected -->
+      <button type="button" aria-label="Foto 7" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #2BC0B4 0%, #2667A6 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 8" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #FFB88C 0%, #DE6262 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 9" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #1E3B70 0%, #29539B 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 10" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(160deg, #F6D365 0%, #FDA085 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 11" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #113A47 0%, #206A7A 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 12" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #654EA3 0%, #EAAFC8 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 13" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #0F2027 0%, #203A43 50%, #2C5364 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 14" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(160deg, #FBD3E9 0%, #BB377D 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 15" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #FF9A9E 0%, #FECFEF 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 16" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #13547A 0%, #80D0C7 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 17" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #243949 0%, #517FA4 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+      <button type="button" aria-label="Foto 18" class="relative aspect-square rounded-sm overflow-hidden"><div class="w-full h-full" style="background: linear-gradient(180deg, #16224E 0%, #2C427B 60%, #12172D 100%);"></div><span class="absolute top-2 left-2 select-circle-unselected"></span></button>
+    </main>
+
+    <!-- Detached Floating Glass Action Bar (14px side/bottom margin, 68px tall, 28px radius) -->
+    <!-- COMPONENT: modal-floating-bar -->
+    <div data-component-id="modal-floating-bar" data-component-type="modal" data-component-variant="standard" role="toolbar" aria-label="Ações de seleção" class="fixed inset-x-bar-margin bottom-bar-margin z-20 h-[68px] rounded-xl glass-strong grid grid-cols-2 items-center">
+      <button type="button" class="h-full flex flex-col items-center justify-center gap-1 text-on-surface hover:bg-on-surface/5 rounded-l-xl">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span data-design-text-token="label-sm" class="bar-label font-label text-on-surface">Favoritar</span>
+      </button>
+
+      <button type="button" class="h-full flex flex-col items-center justify-center gap-1 text-danger hover:bg-danger/10 rounded-r-xl">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+        <span data-design-text-token="label-sm" class="bar-label font-label text-danger">Excluir</span>
+      </button>
+    </div>
+
+  </div>
+
+
+</body></html>

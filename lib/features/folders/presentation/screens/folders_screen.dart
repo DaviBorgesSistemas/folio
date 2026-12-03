@@ -4,12 +4,14 @@ import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:folio/features/folders/presentation/screens/folders_controller.dart';
+import 'package:folio/features/folders/presentation/screens/widgets/folder_search_field.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/photos_loading.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/sort_selector.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/tile_folder.dart';
 import 'package:folio/features/permission/presentation/screens/permission_access_screen.dart';
 import 'package:folio/features/read_device/domain/usecases/scan_device.dart';
 import 'package:folio/features/read_device/presentation/widgets/scan_error_view.dart';
+import 'package:folio/shared/widgets/glass.dart';
 
 class FoldersScreen extends StatefulWidget {
   const FoldersScreen({super.key});
@@ -60,7 +62,7 @@ class _FoldersScreenState extends State<FoldersScreen>
         listenable: Listenable.merge([
           _controller.isLoading,
           _controller.failure,
-        ]),
+        ]), 
         builder: (context, _) {
           if (_controller.failure.value != null) {
             return Padding(
@@ -75,7 +77,7 @@ class _FoldersScreenState extends State<FoldersScreen>
           if (_controller.isInitialLoading) return const PhotosLoading();
           return Column(
             children: [
-              SortSelector(_controller),
+              _FoldersTop(_controller),
               Expanded(child: _FoldersGrid(_controller)),
             ],
           );
@@ -95,53 +97,71 @@ class _FoldersAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    return AppBar(
+      title: const Text(
+        'Pastas',
+        style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
+      ),
+      centerTitle: false,
+      toolbarHeight: 72,
+      actions: [_SearchToggle(controller), const SizedBox(width: 12)],
+    );
+  }
+}
+
+class _SearchToggle extends StatelessWidget {
+  const _SearchToggle(this.controller);
+
+  final FoldersController controller;
+
+  @override
+  Widget build(BuildContext context) {
     return ValueListenableBuilder<String?>(
       valueListenable: controller.query,
       builder: (context, query, _) {
         final isSearching = query != null;
-        return AppBar(
-          title: isSearching
-              ? _SearchField(onChanged: controller.setQuery)
-              : const Text(
-                  'Pastas',
-                  style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
-                ),
-          centerTitle: false,
-          toolbarHeight: 72,
-          actions: [
-            IconButton(
-              tooltip: isSearching ? 'Fechar busca' : 'Buscar pasta',
-              icon: Icon(isSearching ? Icons.close : Icons.search),
-              onPressed: isSearching
-                  ? controller.closeSearch
-                  : controller.openSearch,
-            ),
-            const SizedBox(width: 8),
-          ],
+        final button = IconButton(
+          tooltip: isSearching ? 'Fechar busca' : 'Buscar pasta',
+          icon: Icon(
+            Icons.search,
+            color: isSearching ? AppColors.accent : null,
+          ),
+          onPressed: isSearching
+              ? controller.closeSearch
+              : controller.openSearch,
+        );
+        if (!isSearching) return button;
+        return SizedBox(
+          width: 44,
+          height: 44,
+          child: GlassBox(radius: 22, child: Center(child: button)),
         );
       },
     );
   }
 }
 
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.onChanged});
+class _FoldersTop extends StatelessWidget {
+  const _FoldersTop(this.controller);
 
-  final ValueChanged<String> onChanged;
+  final FoldersController controller;
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      autofocus: true,
-      onChanged: onChanged,
-      textInputAction: TextInputAction.search,
-      style: const TextStyle(fontSize: 18, color: AppColors.text),
-      cursorColor: AppColors.accent,
-      decoration: const InputDecoration(
-        hintText: 'Buscar pasta',
-        hintStyle: TextStyle(color: AppColors.muted),
-        border: InputBorder.none,
-      ),
+    return ValueListenableBuilder<String?>(
+      valueListenable: controller.query,
+      builder: (context, query, _) {
+        return AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.topCenter,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: query == null
+                ? SortSelector(controller, key: const ValueKey('sort'))
+                : FolderSearchField(controller, key: const ValueKey('search')),
+          ),
+        );
+      },
     );
   }
 }
@@ -169,23 +189,37 @@ class _FoldersGrid extends StatelessWidget {
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
-                sliver: SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    mainAxisExtent: 225,
+              if (rows.isEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Text(
+                      'Nenhuma pasta encontrada',
+                      style: TextStyle(fontSize: 16, color: AppColors.muted),
+                    ),
                   ),
-                  itemCount: rows.length,
-                  itemBuilder: (context, index) =>
-                      TileFolder(rows[index], key: ValueKey(rows[index].path)),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
+                  sliver: SliverGrid.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent: 225,
+                        ),
+                    itemCount: rows.length,
+                    itemBuilder: (context, index) => TileFolder(
+                      rows[index],
+                      key: ValueKey(rows[index].path),
+                    ),
+                  ),
                 ),
-              ),
             ],
           ),
         );

@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:folio/features/folders/presentation/screens/folders_controller.dart';
+import 'package:folio/features/folders/presentation/screens/widgets/folder_search_field.dart';
 import 'package:folio/features/read_device/domain/entities/permission_denied_exception.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/features/read_device/domain/repositories/device_repository.dart';
@@ -187,4 +189,26 @@ void main() {
       expect(controller.isPermissionDenied, isTrue);
     },
   );
+
+  testWidgets('search field clears text and then closes the search', (
+    tester,
+  ) async {
+    controller.openSearch();
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: FolderSearchField(controller))),
+    );
+
+    await tester.enterText(find.byType(TextField), 'cam');
+    expect(controller.query.value, 'cam');
+
+    await tester.tap(find.byIcon(Icons.close));
+    expect(controller.query.value, '');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '',
+    );
+
+    await tester.tap(find.byIcon(Icons.close));
+    expect(controller.query.value, isNull);
+  });
 }

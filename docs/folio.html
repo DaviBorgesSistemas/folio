@@ -203,6 +203,11 @@ h1{margin:0 0 12px;font-size:31px;line-height:1.1;font-weight:800;letter-spacing
 .dbtn{height:48px;padding:0 22px;border-radius:24px;font-weight:700;font-size:15px;background:rgba(255,255,255,.10)}
 .dbtn.primary{background:var(--accent);color:var(--on-accent)}
 .dbtn.danger{background:var(--danger);color:#3A0A07}
+.opt{width:100%;height:52px;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:600}
+.opt .rd{width:30px;height:30px;border-radius:15px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--on-accent)}
+.opt[aria-checked="true"]{color:var(--accent)}
+.opt[aria-checked="true"] .rd{background:var(--accent);border-color:var(--accent)}
+.odiv{height:1px;background:var(--line);margin:4px 0}
 .pick{width:100%;min-height:56px;display:flex;align-items:center;gap:14px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600}
 .pick small{margin-left:auto;color:var(--muted);font-weight:500;font-size:13px}
 #toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:#F2F4F7;color:#0F1115;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;max-width:calc(100% - 48px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -405,6 +410,8 @@ const ICONS={
   trash:'<path d="M5 7h14M10 7V5h4v2M7 7l.8 12h8.4L17 7M10 11v5M14 11v5"/>',
   wand:'<path d="M4 20l11-11"/><path d="M13.5 6.5l4 4"/><path d="M18 3v3M16.5 4.5h3"/>',
   pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  sort:'<path d="M4 6h12M4 11h8M4 16h5M18 8v11M15 16l3 3 3-3"/>',
+  cols:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M12 5v14"/>',
   play:'<path d="M8 5.5v13l11-6.5z"/>',
   copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>',
   folder:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
@@ -483,7 +490,7 @@ const ASPECTS=[[4,3],[3,4],[16,9],[1,1],[4,5],[3,2]];
 const S={
   folders:[['camera','Camera',9188,1],['whatsapp','WhatsApp',1335,2],['screenshots','Screenshots',187,3],['downloads','Downloads',38,4],['ux','Ux',91,5],['pins','Pins',64,6],['thing','Thing',12,7],['docs','WhatsApp Documents',2,8]]
     .map(([id,name,count,recent])=>({id,name,count,recent,items:null})),
-  sort:'count',q:'',order:'new',sel:null,fid:null,cur:null,stack:[],screen:'splash',slide:null
+  sort:'count',q:'',order:'new',sel:null,sortBy:'created',asc:false,cols:3,fid:null,cur:null,stack:[],screen:'splash',slide:null
 };
 /* Pasta virtual "Favoritas": junta as favoritas de todas as pastas (não guarda nada próprio) */
 const favsFolder={
@@ -667,13 +674,34 @@ $('#fSearchBtn').onclick=()=>{const r=$('#fSearchRow');r.hidden=!r.hidden;if(!r.
 $('#fSearch').addEventListener('input',e=>{S.q=e.target.value;renderFolders()});
 
 /* ---------- 4: dentro da pasta ---------- */
-const orderedItems=f=>{const it=getItems(f);return S.order==='new'?it:it.slice().reverse()};
+const SORTS=[['created','Data de criação',(a,b)=>a.created-b.created],['name','Nome',(a,b)=>a.name.localeCompare(b.name,'pt',{numeric:true})],['size','Tamanho',(a,b)=>a.kb-b.kb],['mod','Última modificação',(a,b)=>a.date-b.date]];
+const orderedItems=f=>{const cmp=SORTS.find(x=>x[0]===S.sortBy)[2],it=getItems(f).slice().sort(cmp);return S.asc?it:it.reverse()};
+function radioRows(rows,cur){return rows.map(r=>`<button class="opt" role="radio" aria-checked="${r[0]===cur}" data-v="${r[0]}">${esc(r[1])}<span class="rd">${r[0]===cur?icon('check',18):''}</span></button>`).join('')}
+function sortDialog(){
+  let by=S.sortBy,asc=S.asc;
+  const dirs=[[1,'Ascendente'],[0,'Decrescente']];
+  openDialog(`<h2>Ordenar por</h2><div id="sbBy"></div><div class="odiv"></div><div id="sbDir"></div><div class="drow"><button class="dbtn" data-close>Cancelar</button><button class="dbtn primary" id="sbOk">OK</button></div>`,d=>{
+    const draw=()=>{$('#sbBy',d).innerHTML=radioRows(SORTS,by);$('#sbDir',d).innerHTML=radioRows(dirs,asc?1:0)};
+    draw();
+    $('#sbBy',d).onclick=e=>{const b=e.target.closest('[data-v]');if(b){by=b.dataset.v;draw()}};
+    $('#sbDir',d).onclick=e=>{const b=e.target.closest('[data-v]');if(b){asc=b.dataset.v==='1';draw()}};
+    $('#sbOk',d).onclick=()=>{S.sortBy=by;S.asc=asc;closeOverlay();renderFolder()};
+  });
+}
+function colsSheet(){
+  const rows=[2,3,4,5,6].map(n=>[n,n+' colunas']);
+  openSheet('<h2>Colunas exibidas</h2><div id="cl"></div>',sh=>{
+    const draw=()=>{$('#cl',sh).innerHTML=radioRows(rows,S.cols)};draw();
+    $('#cl',sh).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.cols=+b.dataset.v;closeOverlay();renderFolder()};
+  });
+}
 function renderFolder(){
   const f=folder(S.fid);if(!f){back();return}
   const list=orderedItems(f),sel=S.sel;
   $('#fHead').innerHTML=sel
     ?`<button class="iconbtn" data-h="exit" aria-label="Sair da seleção">${icon('close')}</button><div class="title">${sel.size?sel.size+(sel.size>1?' selecionadas':' selecionada'):'Selecionar itens'}</div>`
     :`<button class="iconbtn" data-h="back" aria-label="Voltar às pastas">${icon('back')}</button><div class="title">${esc(f.name)}<small>${fmt(f.count)} imagens</small></div><button class="iconbtn" data-h="more" aria-label="Mais opções" aria-haspopup="menu">${icon('more')}</button>`;
+  $('#iGrid').style.gridTemplateColumns=`repeat(${S.cols},minmax(0,1fr))`;
   $('#iGrid').innerHTML=list.length?list.map(it=>{
     const on=sel&&sel.has(it.id);
     return `<button class="tile${on?' sel':''}" data-id="${it.id}" aria-label="${sel?'Selecionar':'Abrir'} ${esc(it.name)}"><img alt="" src="${thumbURL(it)}">${sel?`<span class="chk">${on?icon('check',16):''}</span>`:''}${it.fav?`<span class="fv">${icon('heart',18)}</span>`:''}</button>`;
@@ -687,7 +715,8 @@ $('#fHead').addEventListener('click',e=>{
   if(b.dataset.h==='exit'){S.sel=null;renderFolder()}
   if(b.dataset.h==='more')openMenu([
     {label:'Selecionar',icon:'check',fn:()=>{S.sel=new Set();renderFolder()}},
-    {label:S.order==='new'?'Mais antigas primeiro':'Mais recentes primeiro',icon:'back',fn:()=>{S.order=S.order==='new'?'old':'new';renderFolder()}}
+    {label:'Ordenar por',icon:'sort',fn:sortDialog},
+    {label:'Colunas exibidas',icon:'cols',fn:colsSheet}
   ],'top');
 });
 let lpT=0,lpFired=false;

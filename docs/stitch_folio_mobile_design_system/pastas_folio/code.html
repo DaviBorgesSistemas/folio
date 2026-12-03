@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastas — Folio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#121318',
+        'on-background': '#E3E1E9',
+        'stage': '#0A0A0B',
+        'canvas-outer': '#07070A',
+        'surface': '#1E1F25',
+        'on-surface': '#E3E1E9',
+        'surface-raised': '#292A31',
+        'on-surface-muted': '#C5C5D0',
+        'outline': '#44454F',
+        'primary': '#BFC2FF',
+        'on-primary': '#272A78',
+        'secondary-container': '#3F4165',
+        'on-secondary-container': '#DFE0FF',
+        'danger': '#FFB4AB',
+        'on-danger': '#690005',
+        'snackbar': '#E3E1E9',
+        'on-snackbar': '#121318',
+        'snackbar-action-text': '#3B3E8F',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '12px',
+        'DEFAULT': '12px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'collage-gap': '2px',
+        'grid-gap': '4px',
+        'label-inset': '6px',
+        'grid-padding': '8px',
+        'bar-margin': '14px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'sheet-y': '28px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'button': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-num': ['64px', { lineHeight: '70px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-num-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'screen-title': ['34px', { lineHeight: '40px', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'screen-title-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'sheet-title': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'topbar-title': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'button-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'item-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'menu-label': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-ghost': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'snackbar-reveal': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'snackbar-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'snackbar-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .folio-ambient-bg {
+      background-color: #121318;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(122, 128, 255, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 96% 28%, rgba(255, 128, 190, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 12% 90%, rgba(60, 200, 210, 0.20) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    .glass-normal {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    }
+
+    .glass-fab {
+      background: rgba(122, 128, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .folio-folders-title {
+      font-size: 34px;
+      line-height: 40px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[884px] w-full folio-ambient-bg pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Top Bar (64px) -->
+    <header class="h-[64px] pl-gutter-md pr-gutter-md flex items-center justify-between">
+      <h1 data-design-text-token="screen-title-mobile" class="folio-folders-title font-display text-on-surface">
+        Pastas
+      </h1>
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Buscar pasta" class="w-[44px] h-[44px] rounded-full bg-transparent text-on-surface flex items-center justify-center transition duration-state-change ease-state-change hover:bg-on-surface/10 active:bg-on-surface/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 2. Muted Summary Line -->
+    <p data-design-text-token="body-md" class="px-gutter-lg font-body text-body-md text-on-surface-muted tabular-nums">
+      10.917 imagens · 8 pastas
+    </p>
+
+    <!-- 3. Material 3 Segmented Button -->
+    <div class="px-[20px] mt-[14px]">
+      <!-- COMPONENT: button-segmented -->
+      <div data-component-id="button-segmented" data-component-type="button" data-component-variant="secondary" role="group" aria-label="Ordenar pastas" class="w-full h-[40px] rounded-md border border-outline glass-normal grid grid-cols-3 overflow-hidden">
+        <button type="button" aria-pressed="true" class="flex items-center justify-center gap-1.5 bg-secondary-container text-on-secondary-container border-r border-outline transition duration-state-change ease-state-change">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"></path>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mais imagens</span>
+        </button>
+        <button type="button" aria-pressed="false" class="flex items-center justify-center text-on-surface-muted border-r border-outline transition duration-state-change ease-state-change hover:bg-on-surface/5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">A–Z</span>
+        </button>
+        <button type="button" aria-pressed="false" class="flex items-center justify-center text-on-surface-muted transition duration-state-change ease-state-change hover:bg-on-surface/5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Recentes</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. Two-Column Grid of Frosted-Glass Folder Cards -->
+    <main class="px-[20px] mt-4 grid grid-cols-2 gap-3">
+
+      <!-- 1. Favoritas (3 imagens) with round glass heart badge -->
+      <button data-component-id="card-folder" data-component-type="card" data-component-variant="interactive" type="button" class="glass-normal rounded-xl p-grid-padding pb-[12px] text-left transition duration-state-change ease-state-change hover:bg-on-surface/10 active:scale-[0.98]">
+        <div class="relative w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 gap-collage-gap mb-2.5">
+          <div style="background: linear-gradient(180deg, #FFD2B8 0%, #FF7A70 58%, #5B2E48 100%);">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+              <path d="M0 70 Q30 52 60 66 T100 62 L100 100 L0 100 Z" fill="#8C3B4A" opacity="0.75"></path>
+            </svg>
+          </div>
+          <div style="background: linear-gradient(180deg, #16224E 0%, #2C427B 65%, #12172D 100%);">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+              <circle cx="72" cy="28" r="10" fill="#E9ECFF" opacity="0.9"></circle>
+            </svg>
+          </div>
+          <div style="background: linear-gradient(160deg, #A3E4DF 0%, #F5C3D6 100%);">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+              <circle cx="40" cy="48" r="24" fill="#FFFFFF" opacity="0.28"></circle>
+            </svg>
+          </div>
+          <div style="background: linear-gradient(180deg, #432371 0%, #A83279 65%, #D38312 100%);"></div>
+
+          <!-- Small round glass badge at bottom-left holding filled primary heart -->
+          <span class="absolute bottom-2 left-2 w-7 h-7 rounded-full glass-normal flex items-center justify-center text-primary" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </span>
+        </div>
+        <div class="px-label-inset">
+          <h2 data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">Favoritas</h2>
+          <p data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums">3 imagens</p>
+        </div>
+      </button>
+
+      <!-- 2. Camera (9.188 imagens) -->
+      <button data-component-id="card-folder" data-component-type="card" data-component-variant="interactive" type="button" class="glass-normal rounded-xl p-grid-padding pb-[12px] text-left transition duration-state-change ease-state-change hover:bg-on-surface/10 active:scale-[0.98]">
+        <div class="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 gap-collage-gap mb-2.5">
+          <div style="background: linear-gradient(180deg, #F7C873 0%, #E58C5A 55%, #8D3E2D 100%);">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+              <path d="M0 64 Q40 50 100 68 L100 100 L0 100 Z" fill="#B65539"></path>
+            </svg>
+          </div>
+          <div style="background: linear-gradient(180deg, #0E2B38 0%, #164857 70%, #091821 100%);">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+              <rect x="24" y="42" width="18" height="58" fill="#09161E"></rect>
+              <rect x="52" y="34" width="22" height="66" fill="#08141C"></rect>
+              <rect x="30" y="50" width="3" height="3" fill="#FFD98E" opacity="0.85"></rect>
+              <rect x="60" y="44" width="3" height="3" fill="#89E2EE" opacity="0.85"></rect>
+            </svg>
+          </div>
+          <div style="background: linear-gradient(180deg, #2BC0B4 0%, #2667A6 100%);">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+              <circle cx="48" cy="46" r="22" fill="#FFFFFF" opacity="0.22"></circle>
+            </svg>
+          </div>
+          <div style="background: linear-gradient(180deg, #FFD2B8 0%, #FF7A70 58%, #5B2E48 100%);"></div>
+        </div>
+        <div class="px-label-inset">
+          <h2 data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">Camera</h2>
+          <p data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums">9.188 imagens</p>
+        </div>
+      </button>
+
+      <!-- 3. WhatsApp (1.335 imagens) -->
+      <button data-component-id="card-folder" data-component-type="card" data-component-variant="interactive" type="button" class="glass-normal rounded-xl p-grid-padding pb-[12px] text-left transition duration-state-change ease-state-change hover:bg-on-surface/10 active:scale-[0.98]">
+        <div class="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 gap-collage-gap mb-2.5">
+          <div style="background: linear-gradient(180deg, #16224E 0%, #2C427B 65%, #12172D 100%);">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+              <circle cx="70" cy="30" r="10" fill="#E9ECFF" opacity="0.9"></circle>
+            </svg>
+          </div>
+          <div style="background: linear-gradient(160deg, #A3E4DF 0%, #F5C3D6 100%);">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+              <path d="M12 75 A50 50 0 0 1 88 30" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.65"></path>
+            </svg>
+          </div>
+          <div style="background: linear-gradient(180deg, #432371 0%, #A83279 65%, #D38312 100%);"></div>
+          <div style="background: linear-gradient(180deg, #F7C873 0%, #E58C5A 55%, #8D3E2D 100%);"></div>
+        </div>
+        <div class="px-label-inset">
+          <h2 data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">WhatsApp</h2>
+          <p data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums">1.335 imagens</p>
+        </div>
+      </button>
+
+      <!-- 4. Screenshots (187 imagens) -->
+      <button data-component-id="card-folder" data-component-type="card" data-component-variant="interactive" type="button" class="glass-normal rounded-xl p-grid-padding pb-[12px] text-left transition duration-state-change ease-state-change hover:bg-on-surface/10 active:scale-[0.98]">
+        <div class="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 gap-collage-gap mb-2.5">
+          <div style="background: linear-gradient(180deg, #2BC0B4 0%, #2667A6 100%);"></div>
+          <div style="background: linear-gradient(180deg, #0E2B38 0%, #164857 70%, #091821 100%);"></div>
+          <div style="background: linear-gradient(180deg, #FFB88C 0%, #DE6262 100%);"></div>
+          <div style="background: linear-gradient(160deg, #A3E4DF 0%, #F5C3D6 100%);"></div>
+        </div>
+        <div class="px-label-inset">
+          <h2 data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">Screenshots</h2>
+          <p data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums">187 imagens</p>
+        </div>
+      </button>
+
+      <!-- 5. Ux (91 imagens) -->
+      <button data-component-id="card-folder" data-component-type="card" data-component-variant="interactive" type="button" class="glass-normal rounded-xl p-grid-padding pb-[12px] text-left transition duration-state-change ease-state-change hover:bg-on-surface/10 active:scale-[0.98]">
+        <div class="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 gap-collage-gap mb-2.5">
+          <div style="background: linear-gradient(160deg, #A3E4DF 0%, #F5C3D6 100%);"></div>
+          <div style="background: linear-gradient(180deg, #432371 0%, #A83279 65%, #D38312 100%);"></div>
+          <div style="background: linear-gradient(180deg, #16224E 0%, #2C427B 65%, #12172D 100%);"></div>
+          <div style="background: linear-gradient(180deg, #2BC0B4 0%, #2667A6 100%);"></div>
+        </div>
+        <div class="px-label-inset">
+          <h2 data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">Ux</h2>
+          <p data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums">91 imagens</p>
+        </div>
+      </button>
+
+      <!-- 6. Pins (64 imagens) -->
+      <button data-component-id="card-folder" data-component-type="card" data-component-variant="interactive" type="button" class="glass-normal rounded-xl p-grid-padding pb-[12px] text-left transition duration-state-change ease-state-change hover:bg-on-surface/10 active:scale-[0.98]">
+        <div class="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 gap-collage-gap mb-2.5">
+          <div style="background: linear-gradient(180deg, #FFD2B8 0%, #FF7A70 58%, #5B2E48 100%);"></div>
+          <div style="background: linear-gradient(180deg, #F7C873 0%, #E58C5A 55%, #8D3E2D 100%);"></div>
+          <div style="background: linear-gradient(180deg, #432371 0%, #A83279 65%, #D38312 100%);"></div>
+          <div style="background: linear-gradient(180deg, #0E2B38 0%, #164857 70%, #091821 100%);"></div>
+        </div>
+        <div class="px-label-inset">
+          <h2 data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">Pins</h2>
+          <p data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums">64 imagens</p>
+        </div>
+      </button>
+
+      <!-- 7. Downloads (38 imagens) -->
+      <button data-component-id="card-folder" data-component-type="card" data-component-variant="interactive" type="button" class="glass-normal rounded-xl p-grid-padding pb-[12px] text-left transition duration-state-change ease-state-change hover:bg-on-surface/10 active:scale-[0.98]">
+        <div class="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 gap-collage-gap mb-2.5">
+          <div style="background: linear-gradient(180deg, #0E2B38 0%, #164857 70%, #091821 100%);"></div>
+          <div style="background: linear-gradient(180deg, #2BC0B4 0%, #2667A6 100%);"></div>
+          <div style="background: linear-gradient(180deg, #FFB88C 0%, #DE6262 100%);"></div>
+          <div style="background: linear-gradient(180deg, #16224E 0%, #2C427B 65%, #12172D 100%);"></div>
+        </div>
+        <div class="px-label-inset">
+          <h2 data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">Downloads</h2>
+          <p data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums">38 imagens</p>
+        </div>
+      </button>
+
+      <!-- 8. Thing (12 imagens) -->
+      <button data-component-id="card-folder" data-component-type="card" data-component-variant="interactive" type="button" class="glass-normal rounded-xl p-grid-padding pb-[12px] text-left transition duration-state-change ease-state-change hover:bg-on-surface/10 active:scale-[0.98]">
+        <div class="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 gap-collage-gap mb-2.5">
+          <div style="background: linear-gradient(180deg, #432371 0%, #A83279 65%, #D38312 100%);"></div>
+          <div style="background: linear-gradient(160deg, #A3E4DF 0%, #F5C3D6 100%);"></div>
+          <div style="background: linear-gradient(180deg, #F7C873 0%, #E58C5A 55%, #8D3E2D 100%);"></div>
+          <div style="background: linear-gradient(180deg, #2BC0B4 0%, #2667A6 100%);"></div>
+        </div>
+        <div class="px-label-inset">
+          <h2 data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">Thing</h2>
+          <p data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums">12 imagens</p>
+        </div>
+      </button>
+
+      <!-- 9. WhatsApp Documents (2 imagens) -->
+      <button data-component-id="card-folder" data-component-type="card" data-component-variant="interactive" type="button" class="glass-normal rounded-xl p-grid-padding pb-[12px] text-left transition duration-state-change ease-state-change hover:bg-on-surface/10 active:scale-[0.98]">
+        <div class="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 gap-collage-gap mb-2.5">
+          <div style="background: linear-gradient(180deg, #16224E 0%, #2C427B 65%, #12172D 100%);"></div>
+          <div style="background: linear-gradient(180deg, #0E2B38 0%, #164857 70%, #091821 100%);"></div>
+          <div style="background: linear-gradient(180deg, #2BC0B4 0%, #2667A6 100%);"></div>
+          <div style="background: linear-gradient(160deg, #A3E4DF 0%, #F5C3D6 100%);"></div>
+        </div>
+        <div class="px-label-inset">
+          <h2 data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">WhatsApp Documents</h2>
+          <p data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums">2 imagens</p>
+        </div>
+      </button>
+
+    </main>
+
+    <!-- Bottom Helper Text -->
+    <p data-design-text-token="caption-sm" class="px-gutter-lg mt-6 font-caption text-caption-sm text-on-surface-muted text-pretty">
+      Toque no botão + para testar o editor com fotos do seu aparelho. Elas aparecem na pasta Importadas.
+    </p>
+
+    <!-- 5. Floating Action Button (Folders Screen Only) -->
+    <!-- COMPONENT: button-fab -->
+    <button data-component-id="button-fab" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Importar fotos" class="fixed right-[20px] bottom-[24px] z-20 w-[60px] h-[60px] rounded-md glass-fab text-primary flex items-center justify-center transition duration-state-change ease-state-change hover:brightness-110 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14"></path>
+        <path d="M5 12h14"></path>
+      </svg>
+    </button>
+
+  </div>
+
+
+</body></html>

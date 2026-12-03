@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acesso a todos os arquivos — Android 14 (Ativado)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: "Roboto", sans-serif;
+    }
+    .a14-topbar {
+      height: 56px;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .a14-title {
+      margin-top: 48px;
+      padding-left: 28px;
+      padding-right: 28px;
+      font-size: 34px;
+      line-height: 40px;
+      font-weight: 400;
+      color: #FFFFFF;
+    }
+    .a14-row {
+      margin-top: 28px;
+      margin-left: 20px;
+      margin-right: 20px;
+      border-radius: 28px;
+      background-color: #262626;
+      padding: 22px 20px;
+    }
+    .a14-row-label {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 400;
+      color: #FFFFFF;
+    }
+    .a14-switch-on {
+      width: 56px;
+      height: 32px;
+      border-radius: 9999px;
+      background-color: #8AB4F8;
+      padding: 4px;
+    }
+    .a14-thumb-on {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #0B2A5B;
+    }
+    .a14-desc {
+      margin-top: 24px;
+      padding-left: 48px;
+      padding-right: 48px;
+      font-size: 14px;
+      line-height: 1.45;
+      font-weight: 400;
+      color: #8A8A8A;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <main class="min-h-[884px] w-full flex flex-col bg-black" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Top bar (56px) -->
+    <header class="a14-topbar flex items-center shrink-0">
+      <button type="button" aria-label="Voltar" class="w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-white">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 2. Page Title -->
+    <h1 class="a14-title">Acesso a todos os arquivos</h1>
+
+    <!-- 3. Switch Row (ON) -->
+    <div class="a14-row flex items-center justify-between gap-4">
+      <span class="a14-row-label">Acesso para gerenciar todos os arquivos</span>
+      <button type="button" role="switch" aria-checked="true" aria-label="Acesso para gerenciar todos os arquivos" class="a14-switch-on flex items-center justify-end shrink-0">
+        <span class="a14-thumb-on block"></span>
+      </button>
+    </div>
+
+    <!-- 4. Description -->
+    <p class="a14-desc">
+      Permitir que o app leia, modifique e exclua todos os arquivos deste dispositivo ou de qualquer volume de armazenamento conectado. Se a permissão for concedida, o app poderá acessar arquivos sem nenhum aviso prévio.
+    </p>
+
+  </main>
+
+
+</body></html>

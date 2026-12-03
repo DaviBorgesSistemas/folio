@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boas-vindas — Folio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#121318',
+        'on-background': '#E3E1E9',
+        'stage': '#0A0A0B',
+        'canvas-outer': '#07070A',
+        'surface': '#1E1F25',
+        'on-surface': '#E3E1E9',
+        'surface-raised': '#292A31',
+        'on-surface-muted': '#C5C5D0',
+        'outline': '#44454F',
+        'primary': '#BFC2FF',
+        'on-primary': '#272A78',
+        'secondary-container': '#3F4165',
+        'on-secondary-container': '#DFE0FF',
+        'danger': '#FFB4AB',
+        'on-danger': '#690005',
+        'snackbar': '#E3E1E9',
+        'on-snackbar': '#121318',
+        'snackbar-action-text': '#3B3E8F',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '12px',
+        'DEFAULT': '12px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'collage-gap': '2px',
+        'grid-gap': '4px',
+        'label-inset': '6px',
+        'grid-padding': '8px',
+        'bar-margin': '14px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'sheet-y': '28px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'button': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-num': ['64px', { lineHeight: '70px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-num-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'screen-title': ['34px', { lineHeight: '40px', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'screen-title-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'sheet-title': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'topbar-title': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'button-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'item-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'menu-label': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-ghost': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'snackbar-reveal': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'snackbar-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'snackbar-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .folio-ambient-bg {
+      background-color: #121318;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(122, 128, 255, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 96% 28%, rgba(255, 128, 190, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 12% 90%, rgba(60, 200, 210, 0.20) 0%, transparent 45%);
+    }
+
+    .folio-brand-tile {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .folio-brand-wordmark {
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .glass-normal {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    }
+
+    .folio-hero-card {
+      width: 300px;
+    }
+
+    .folio-mosaic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .folio-hero-badge {
+      right: -10px;
+      bottom: -16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .folio-welcome-heading {
+      font-size: 31px;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased selection:bg-primary selection:text-on-primary">
+  <main class="min-h-[884px] w-full folio-ambient-bg px-gutter-lg pt-sheet-y pb-gutter-lg flex flex-col justify-between gap-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Brand Row -->
+    <header class="flex items-center gap-3">
+      <div class="folio-brand-tile flex items-center justify-center p-grid-gap" aria-hidden="true">
+        <svg viewBox="0 0 108 108" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="welcomeFrontCard" x1="20" y1="16" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F7F7FF"></stop>
+              <stop offset="100%" stop-color="#D4D7FF"></stop>
+            </linearGradient>
+            <linearGradient id="welcomeSun" x1="62" y1="26" x2="78" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFD2B8"></stop>
+              <stop offset="100%" stop-color="#FF7A70"></stop>
+            </linearGradient>
+            <clipPath id="welcomeFrontClip">
+              <rect x="21" y="16" width="66" height="76" rx="15"></rect>
+            </clipPath>
+          </defs>
+          <g transform="rotate(-16 54 54)">
+            <rect x="20" y="16" width="66" height="76" rx="15" fill="#BFC2FF" fill-opacity="0.30"></rect>
+          </g>
+          <g transform="rotate(11 54 54)">
+            <rect x="22" y="16" width="66" height="76" rx="15" fill="#BFC2FF" fill-opacity="0.55"></rect>
+          </g>
+          <rect x="21" y="16" width="66" height="76" rx="15" fill="url(#welcomeFrontCard)"></rect>
+          <g clip-path="url(#welcomeFrontClip)">
+            <circle cx="70" cy="34" r="7.5" fill="url(#welcomeSun)"></circle>
+            <path d="M16 70 L39 50 L58 66 L74 53 L92 70 L92 96 L16 96 Z" fill="#9AA0FF"></path>
+            <path d="M16 79 L34 62 L51 76 L69 57 L92 79 L92 96 L16 96 Z" fill="#272A78"></path>
+          </g>
+        </svg>
+      </div>
+      <span data-design-text-token="topbar-title" class="folio-brand-wordmark font-display text-on-surface">Folio</span>
+    </header>
+
+    <!-- 2. Hero Card centered in free space -->
+    <section class="flex-1 flex items-center justify-center py-2" aria-label="Prévia de pasta organizada">
+      <div class="relative folio-hero-card">
+        <article class="glass-normal rounded-xl p-gutter-md flex flex-col gap-3">
+          <!-- Card Header Row -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-primary shrink-0" aria-hidden="true">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span data-design-text-token="item-title" class="font-title text-item-title text-on-surface truncate">WhatsApp</span>
+            </div>
+            <span data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted tabular-nums shrink-0">1.335</span>
+          </div>
+
+          <!-- 3-Column Mosaic of 6 Square Photos (NO glass on photos) -->
+          <div class="folio-mosaic-grid">
+            <!-- 1. Sunset peach to coral + layered hills -->
+            <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #FFD2B8 0%, #FF7A70 58%, #5B2E48 100%);">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                <path d="M0 68 Q35 50 70 64 T100 60 L100 100 L0 100 Z" fill="#8C3B4A" opacity="0.75"></path>
+                <path d="M0 82 Q45 68 100 80 L100 100 L0 100 Z" fill="#3D1C33"></path>
+              </svg>
+            </div>
+            <!-- 2. Deep blue dusk with pale moon -->
+            <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #16224E 0%, #2C427B 65%, #12172D 100%);">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                <circle cx="72" cy="28" r="10" fill="#E9ECFF" opacity="0.9"></circle>
+                <path d="M0 78 Q35 64 70 76 T100 72 L100 100 L0 100 Z" fill="#0E1326"></path>
+              </svg>
+            </div>
+            <!-- 3. Golden hour terracotta hills -->
+            <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #F7C873 0%, #E58C5A 55%, #8D3E2D 100%);">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                <path d="M0 64 Q40 50 100 68 L100 100 L0 100 Z" fill="#B65539"></path>
+                <path d="M0 80 Q60 66 100 84 L100 100 L0 100 Z" fill="#6F2B21"></path>
+              </svg>
+            </div>
+            <!-- 4. Soft aqua-pink pastel sky with overlapping circles & thin arc -->
+            <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(160deg, #A3E4DF 0%, #F5C3D6 100%);">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                <circle cx="38" cy="48" r="24" fill="#FFFFFF" opacity="0.28"></circle>
+                <circle cx="62" cy="54" r="20" fill="#FF9EC0" opacity="0.26"></circle>
+                <path d="M12 75 A50 50 0 0 1 88 30" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.65"></path>
+              </svg>
+            </div>
+            <!-- 5. Dark teal night with city skyline & lit windows -->
+            <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #0E2B38 0%, #164857 70%, #091821 100%);">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                <rect x="8" y="54" width="16" height="46" fill="#09161E"></rect>
+                <rect x="28" y="40" width="20" height="60" fill="#0B1B26"></rect>
+                <rect x="52" y="58" width="14" height="42" fill="#09161E"></rect>
+                <rect x="70" y="34" width="22" height="66" fill="#08141C"></rect>
+                <rect x="33" y="48" width="3" height="3" fill="#FFD98E" opacity="0.85"></rect>
+                <rect x="40" y="56" width="3" height="3" fill="#FFD98E" opacity="0.7"></rect>
+                <rect x="76" y="42" width="3" height="3" fill="#89E2EE" opacity="0.8"></rect>
+                <rect x="82" y="52" width="3" height="3" fill="#FFD98E" opacity="0.85"></rect>
+              </svg>
+            </div>
+            <!-- 6. Violet-magenta sky with hills -->
+            <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #432371 0%, #A83279 65%, #D38312 100%);">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                <path d="M0 74 Q50 58 100 72 L100 100 L0 100 Z" fill="#2A1344"></path>
+              </svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- Overlapping Primary Pill Badge -->
+        <div class="folio-hero-badge absolute px-3.5 py-2 rounded-full bg-primary text-on-primary">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm font-bold tabular-nums">8 pastas encontradas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Content & Actions -->
+    <section class="flex flex-col gap-5">
+      <!-- 3. Heading + 4. Lead Text -->
+      <div class="flex flex-col gap-3">
+        <h1 data-design-text-token="screen-title-mobile" class="folio-welcome-heading font-display text-on-surface text-balance">
+          Suas fotos, separadas por pasta
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-muted text-pretty">
+          O Folio lê as imagens do seu celular e mostra cada pasta em um só lugar.
+        </p>
+      </div>
+
+      <!-- 5. Checklist of 3 rows -->
+      <ul class="flex flex-col gap-2.5" aria-label="Recursos do Folio">
+        <li class="flex items-center gap-2.5">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-primary shrink-0" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"></path>
+          </svg>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Encontra todas as pastas com imagens</span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-primary shrink-0" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"></path>
+          </svg>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Mostra quantas imagens há em cada uma</span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-primary shrink-0" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"></path>
+          </svg>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Não apaga nem move nada sem você pedir</span>
+        </li>
+      </ul>
+
+      <!-- 6. Primary Button + 7. Ghost Button -->
+      <div class="flex flex-col gap-2 pt-1">
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-[56px] rounded-xl bg-primary text-on-primary flex items-center justify-center transition duration-state-change ease-state-change hover:opacity-90 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <span data-design-text-token="button-lg" class="font-button text-button-lg">Permitir acesso às fotos</span>
+        </button>
+
+        <!-- COMPONENT: button-ghost -->
+        <button data-component-id="button-ghost" data-component-type="button" data-component-variant="tertiary" type="button" class="w-full h-[48px] rounded-full bg-transparent text-on-surface-muted flex items-center justify-center transition duration-state-change ease-state-change hover:bg-on-surface/10 active:bg-on-surface/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span data-design-text-token="button-ghost" class="font-button text-button-ghost">Agora não</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+
+</body></html>

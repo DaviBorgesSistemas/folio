@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor — Texto</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#121318',
+        'on-background': '#E3E1E9',
+        'stage': '#0A0A0B',
+        'canvas-outer': '#07070A',
+        'surface': '#1E1F25',
+        'on-surface': '#E3E1E9',
+        'surface-raised': '#292A31',
+        'on-surface-muted': '#C5C5D0',
+        'outline': '#44454F',
+        'primary': '#BFC2FF',
+        'on-primary': '#272A78',
+        'secondary-container': '#3F4165',
+        'on-secondary-container': '#DFE0FF',
+        'danger': '#FFB4AB',
+        'on-danger': '#690005',
+        'snackbar': '#E3E1E9',
+        'on-snackbar': '#121318',
+        'snackbar-action-text': '#3B3E8F',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '12px',
+        'DEFAULT': '12px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'collage-gap': '2px',
+        'grid-gap': '4px',
+        'label-inset': '6px',
+        'grid-padding': '8px',
+        'bar-margin': '14px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'sheet-y': '28px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'button': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-num': ['64px', { lineHeight: '70px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-num-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'screen-title': ['34px', { lineHeight: '40px', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'screen-title-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'sheet-title': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'topbar-title': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'button-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'item-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'menu-label': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-ghost': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'snackbar-reveal': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'snackbar-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'snackbar-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .editor-border-t { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .editor-tab-label { font-size: 12px; line-height: 16px; font-weight: 600; }
+    .swatch-dot { width: 28px; height: 28px; border-radius: 9999px; border: 2px solid #3A404C; }
+    .swatch-selected { box-shadow: 0 0 0 2px #121318, 0 0 0 4px #FFFFFF; }
+    .stage-text-overlay {
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 800;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[884px] w-full bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Common Top Bar (64px) -->
+    <header class="h-[64px] px-grid-padding flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-1 min-w-0">
+        <button type="button" aria-label="Fechar editor" class="w-[44px] h-[44px] rounded-full text-on-surface flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18"></path><path d="M6 6l12 12"></path></svg>
+        </button>
+        <h1 data-design-text-token="topbar-title" class="font-title text-topbar-title text-on-surface truncate">Editar</h1>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" class="h-[44px] px-3.5 rounded-sm border border-outline text-on-surface flex items-center justify-center"><span data-design-text-token="label-md" class="font-label text-label-md">Restaurar</span></button>
+        <button type="button" class="h-[44px] px-5 rounded-full bg-primary text-on-primary flex items-center justify-center"><span data-design-text-token="button-ghost" class="font-button text-button-ghost font-bold">Salvar</span></button>
+      </div>
+    </header>
+
+    <!-- Common Stage (#0A0A0B) with "Boa noite" text overlay + dashed primary selection box -->
+    <main class="flex-1 bg-stage px-3 flex items-center justify-center overflow-hidden">
+      <div class="w-full aspect-[4/3] rounded-md overflow-hidden relative flex items-center justify-center">
+        <div class="absolute inset-0" style="background: linear-gradient(180deg, #101A3E 0%, #1D3166 58%, #0E152E 100%);">
+          <svg viewBox="0 0 160 120" preserveAspectRatio="none" class="w-full h-full">
+            <circle cx="118" cy="28" r="10" fill="#EAEFFF" opacity="0.92"></circle>
+            <rect x="10" y="62" width="22" height="58" fill="#0B1124"></rect>
+            <rect x="36" y="42" width="26" height="78" fill="#0E1630"></rect>
+            <rect x="66" y="54" width="20" height="66" fill="#0A1022"></rect>
+            <rect x="90" y="34" width="28" height="86" fill="#0D152C"></rect>
+            <rect x="122" y="50" width="28" height="70" fill="#0A1022"></rect>
+            <rect x="42" y="50" width="4" height="4" fill="#FFD98E" opacity="0.9"></rect>
+            <rect x="96" y="44" width="4" height="4" fill="#FFD98E" opacity="0.9"></rect>
+          </svg>
+        </div>
+
+        <div class="relative z-10 px-4 py-2 border-2 border-dashed border-primary rounded-md">
+          <span class="stage-text-overlay font-display text-white">Boa noite</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tool Panel (168px tall): Texto -->
+    <section aria-label="Texto" class="h-[168px] bg-background editor-border-t px-gutter-md pt-3 flex flex-col gap-2.5 shrink-0">
+      <!-- Input + Primary Chip "Adicionar" -->
+      <div class="flex items-center gap-2">
+        <div class="flex-1 h-[44px] rounded-full bg-surface border border-outline px-4 flex items-center">
+          <input type="text" value="Boa noite" placeholder="Digite o texto" aria-label="Digite o texto" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-0 focus:outline-none">
+        </div>
+        <button type="button" class="h-[44px] px-4 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Adicionar</span>
+        </button>
+      </div>
+
+      <!-- Swatch Row + Red-tinted Trash Icon Button -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center">
+          <button type="button" aria-label="Branco" aria-pressed="true" class="w-[44px] h-[44px] flex items-center justify-center">
+            <span class="swatch-dot swatch-selected" style="background-color: #FFFFFF;"></span>
+          </button>
+          <button type="button" aria-label="Preto" class="w-[40px] h-[44px] flex items-center justify-center"><span class="swatch-dot" style="background-color: #111111;"></span></button>
+          <button type="button" aria-label="Coral" class="w-[40px] h-[44px] flex items-center justify-center"><span class="swatch-dot" style="background-color: #FF5A5F;"></span></button>
+          <button type="button" aria-label="Âmbar" class="w-[40px] h-[44px] flex items-center justify-center"><span class="swatch-dot" style="background-color: #FFC145;"></span></button>
+          <button type="button" aria-label="Lavanda" class="w-[40px] h-[44px] flex items-center justify-center"><span class="swatch-dot" style="background-color: #BFC2FF;"></span></button>
+          <button type="button" aria-label="Azul" class="w-[40px] h-[44px] flex items-center justify-center"><span class="swatch-dot" style="background-color: #4C8DFF;"></span></button>
+          <button type="button" aria-label="Violeta" class="w-[40px] h-[44px] flex items-center justify-center"><span class="swatch-dot" style="background-color: #C86BFA;"></span></button>
+        </div>
+
+        <button type="button" aria-label="Excluir texto" class="w-[44px] h-[44px] rounded-full bg-danger/15 text-danger flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </button>
+      </div>
+
+      <!-- Slider Row: Tamanho -->
+      <div class="h-[36px] flex items-center gap-4">
+        <span data-design-text-token="caption-md" class="font-caption text-caption-md text-on-surface-muted shrink-0">Tamanho</span>
+        <div class="relative flex-1 h-1.5 rounded-full bg-surface-raised">
+          <div class="absolute left-0 top-0 bottom-0 w-[55%] rounded-full bg-primary"></div>
+          <div class="absolute left-[55%] top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-primary shadow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Common Tab Bar (72px) -->
+    <nav aria-label="Ferramentas do editor" class="h-[72px] bg-background editor-border-t grid grid-cols-5 items-center shrink-0">
+      <button type="button" aria-selected="false" class="h-full flex flex-col items-center justify-center gap-1 text-on-surface-muted"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"></path><path d="M18 22V8a2 2 0 0 0-2-2H2"></path></svg><span class="editor-tab-label font-label">Cortar</span></button>
+      <button type="button" aria-selected="false" class="h-full flex flex-col items-center justify-center gap-1 text-on-surface-muted"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.5"></circle><circle cx="8.5" cy="14.5" r="4.5"></circle><circle cx="15.5" cy="14.5" r="4.5"></circle></svg><span class="editor-tab-label font-label">Filtros</span></button>
+      <button type="button" aria-selected="false" class="h-full flex flex-col items-center justify-center gap-1 text-on-surface-muted"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"></line><circle cx="9" cy="9" r="2.5" fill="#121318"></circle><line x1="4" y1="15" x2="20" y2="15"></line><circle cx="15" cy="15" r="2.5" fill="#121318"></circle></svg><span class="editor-tab-label font-label">Ajustes</span></button>
+      <button type="button" aria-selected="false" class="h-full flex flex-col items-center justify-center gap-1 text-on-surface-muted"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"></path><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"></path></svg><span class="editor-tab-label font-label">Desenhar</span></button>
+      <button type="button" aria-selected="true" class="h-full flex flex-col items-center justify-center gap-1 text-primary"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg><span class="editor-tab-label font-label">Texto</span></button>
+    </nav>
+
+  </div>
+
+
+</body></html>

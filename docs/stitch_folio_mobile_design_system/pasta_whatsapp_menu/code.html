@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pasta WhatsApp — Menu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#121318',
+        'on-background': '#E3E1E9',
+        'stage': '#0A0A0B',
+        'canvas-outer': '#07070A',
+        'surface': '#1E1F25',
+        'on-surface': '#E3E1E9',
+        'surface-raised': '#292A31',
+        'on-surface-muted': '#C5C5D0',
+        'outline': '#44454F',
+        'primary': '#BFC2FF',
+        'on-primary': '#272A78',
+        'secondary-container': '#3F4165',
+        'on-secondary-container': '#DFE0FF',
+        'danger': '#FFB4AB',
+        'on-danger': '#690005',
+        'snackbar': '#E3E1E9',
+        'on-snackbar': '#121318',
+        'snackbar-action-text': '#3B3E8F',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '12px',
+        'DEFAULT': '12px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'collage-gap': '2px',
+        'grid-gap': '4px',
+        'label-inset': '6px',
+        'grid-padding': '8px',
+        'bar-margin': '14px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'sheet-y': '28px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'button': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-num': ['64px', { lineHeight: '70px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-num-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'screen-title': ['34px', { lineHeight: '40px', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'screen-title-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'sheet-title': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'topbar-title': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'button-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'item-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'menu-label': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-ghost': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'snackbar-reveal': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'snackbar-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'snackbar-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .folio-ambient-bg {
+      background-color: #121318;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(122, 128, 255, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 96% 28%, rgba(255, 128, 190, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 12% 90%, rgba(60, 200, 210, 0.20) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+    .glass-strong {
+      background: rgba(34, 35, 44, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .glass-normal {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    }
+    .fav-heart-shadow {
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.65));
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[884px] w-full folio-ambient-bg pb-6 overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar (64px) -->
+    <header class="h-[64px] px-grid-padding flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" aria-label="Voltar" class="w-[44px] h-[44px] rounded-full bg-transparent text-on-surface flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="topbar-title" class="font-title text-topbar-title text-on-surface truncate">WhatsApp</h1>
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-muted tabular-nums">1.335 imagens</span>
+        </div>
+      </div>
+
+      <button type="button" aria-label="Mais opções" aria-expanded="true" class="w-[44px] h-[44px] rounded-full glass-normal text-on-surface flex items-center justify-center shrink-0">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Photo Grid -->
+    <main class="px-grid-padding mt-1 grid grid-cols-3 gap-grid-gap">
+      <div class="relative aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #FFD2B8 0%, #FF7A70 58%, #5B2E48 100%);">
+        <span class="absolute bottom-2 right-2 text-primary fav-heart-shadow"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></span>
+      </div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #16224E 0%, #2C427B 65%, #12172D 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #F7C873 0%, #E58C5A 55%, #8D3E2D 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(160deg, #A3E4DF 0%, #F5C3D6 100%);"></div>
+      <div class="relative aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #0E2B38 0%, #164857 70%, #091821 100%);">
+        <span class="absolute bottom-2 right-2 text-primary fav-heart-shadow"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></span>
+      </div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #432371 0%, #A83279 65%, #D38312 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #2BC0B4 0%, #2667A6 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #FFB88C 0%, #DE6262 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #1E3B70 0%, #29539B 100%);"></div>
+      <div class="relative aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(160deg, #F6D365 0%, #FDA085 100%);">
+        <span class="absolute bottom-2 right-2 text-primary fav-heart-shadow"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></span>
+      </div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #113A47 0%, #206A7A 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #654EA3 0%, #EAAFC8 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #0F2027 0%, #203A43 50%, #2C5364 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(160deg, #FBD3E9 0%, #BB377D 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #FF9A9E 0%, #FECFEF 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #13547A 0%, #80D0C7 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #243949 0%, #517FA4 100%);"></div>
+      <div class="aspect-square rounded-sm overflow-hidden" style="background: linear-gradient(180deg, #E8997A 0%, #B35243 60%, #4E2225 100%);"></div>
+    </main>
+
+    <!-- Transparent Scrim -->
+    <div class="absolute inset-0 z-10 bg-transparent" aria-hidden="true"></div>
+
+    <!-- 236px Strong-Glass Menu anchored top-right -->
+    <!-- COMPONENT: modal-menu -->
+    <div data-component-id="modal-menu" data-component-type="modal" data-component-variant="drawer" role="menu" class="absolute top-[60px] right-grid-padding z-20 w-[236px] rounded-lg glass-strong p-grid-padding text-on-surface">
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5"></path>
+        </svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label text-on-surface">Selecionar</span>
+      </button>
+
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h10"></path><path d="M3 12h7"></path><path d="M3 18h4"></path>
+          <path d="M17 6v12"></path><path d="M14 15l3 3 3-3"></path>
+        </svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label text-on-surface">Ordenar por</span>
+      </button>
+
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <path d="M9 4v16"></path><path d="M15 4v16"></path>
+        </svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label text-on-surface">Colunas exibidas</span>
+      </button>
+    </div>
+
+  </div>
+
+
+</body></html>

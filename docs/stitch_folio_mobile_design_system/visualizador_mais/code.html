@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizador — Mais</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#121318',
+        'on-background': '#E3E1E9',
+        'stage': '#0A0A0B',
+        'canvas-outer': '#07070A',
+        'surface': '#1E1F25',
+        'on-surface': '#E3E1E9',
+        'surface-raised': '#292A31',
+        'on-surface-muted': '#C5C5D0',
+        'outline': '#44454F',
+        'primary': '#BFC2FF',
+        'on-primary': '#272A78',
+        'secondary-container': '#3F4165',
+        'on-secondary-container': '#DFE0FF',
+        'danger': '#FFB4AB',
+        'on-danger': '#690005',
+        'snackbar': '#E3E1E9',
+        'on-snackbar': '#121318',
+        'snackbar-action-text': '#3B3E8F',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '12px',
+        'DEFAULT': '12px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'collage-gap': '2px',
+        'grid-gap': '4px',
+        'label-inset': '6px',
+        'grid-padding': '8px',
+        'bar-margin': '14px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'sheet-y': '28px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'button': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-num': ['64px', { lineHeight: '70px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-num-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'screen-title': ['34px', { lineHeight: '40px', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'screen-title-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'sheet-title': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'topbar-title': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'button-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'item-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'menu-label': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-ghost': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'snackbar-reveal': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'snackbar-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'snackbar-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .viewer-topbar-grad {
+      background: linear-gradient(180deg, rgba(10, 10, 11, 0.80) 0%, rgba(10, 10, 11, 0) 100%);
+    }
+    .glass-strong {
+      background: rgba(34, 35, 44, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .bar-label { font-size: 11px; line-height: 14px; font-weight: 500; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-stage text-on-surface antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[884px] w-full bg-stage overflow-hidden flex items-center justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 16:9 Photo -->
+    <div class="w-full aspect-video relative overflow-hidden">
+      <div class="w-full h-full" style="background: linear-gradient(180deg, #FFD6BC 0%, #FF967D 38%, #E56A75 64%, #5B2E64 100%);">
+        <svg viewBox="0 0 160 90" preserveAspectRatio="none" class="w-full h-full">
+          <circle cx="118" cy="28" r="11" fill="#FFF3E0" opacity="0.92"></circle>
+          <path d="M0 58 Q35 44 75 56 T160 50 L160 90 L0 90 Z" fill="#8C487A" opacity="0.72"></path>
+          <path d="M0 68 Q52 52 108 66 T160 62 L160 90 L0 90 Z" fill="#542862" opacity="0.88"></path>
+          <path d="M0 78 Q46 66 96 76 T160 72 L160 90 L0 90 Z" fill="#2A1538"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Top Bar -->
+    <header class="absolute top-0 inset-x-0 z-10 h-[72px] px-grid-padding viewer-topbar-grad flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" aria-label="Voltar" class="w-[44px] h-[44px] rounded-full text-on-surface flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
+        </button>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="topbar-title" class="font-title text-topbar-title text-on-surface truncate">Hoje 14:32</h1>
+          <span data-design-text-token="caption-sm" class="font-caption text-caption-sm text-on-surface-muted tabular-nums">3 de 48</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" aria-label="Favoritar" class="w-[44px] h-[44px] rounded-full text-on-surface flex items-center justify-center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+        <button type="button" aria-label="Informações" class="w-[44px] h-[44px] rounded-full text-on-surface flex items-center justify-center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></button>
+      </div>
+    </header>
+
+    <!-- Bottom Action Bar -->
+    <nav aria-label="Ações da foto" class="absolute inset-x-bar-margin bottom-bar-margin z-10 h-[68px] rounded-xl glass-strong grid grid-cols-5 items-center">
+      <button type="button" class="h-full flex flex-col items-center justify-center gap-1 text-on-surface"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.59 13.51l6.83 3.98"></path><path d="M15.41 6.51l-6.82 3.98"></path></svg><span class="bar-label font-label">Compartilhar</span></button>
+      <button type="button" class="h-full flex flex-col items-center justify-center gap-1 text-on-surface"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span class="bar-label font-label">Bloquear</span></button>
+      <button type="button" class="h-full flex flex-col items-center justify-center gap-1 text-danger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg><span class="bar-label font-label">Excluir</span></button>
+      <button type="button" class="h-full flex flex-col items-center justify-center gap-1 text-on-surface"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2"></path><path d="M15 16v-2"></path><path d="M8 9h2"></path><path d="M20 9h2"></path><path d="M17.8 11.8L19 13"></path><path d="M17.8 6.2L19 5"></path><path d="M3 21l9-9"></path><path d="M12.2 6.2L11 5"></path></svg><span class="bar-label font-label">Editar</span></button>
+      <button type="button" aria-expanded="true" class="h-full flex flex-col items-center justify-center gap-1 text-primary"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg><span class="bar-label font-label">Mais</span></button>
+    </nav>
+
+    <!-- Transparent Scrim -->
+    <div class="absolute inset-0 z-20 bg-transparent" aria-hidden="true"></div>
+
+    <!-- 236px Strong-Glass "Mais" Menu (16px from right, 96px from bottom, 24px radius, 7 rows) -->
+    <!-- COMPONENT: modal-menu -->
+    <div data-component-id="modal-menu" data-component-type="modal" data-component-variant="drawer" role="menu" class="absolute right-gutter-md bottom-[96px] z-30 w-[236px] rounded-lg glass-strong p-grid-padding text-on-surface">
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label">Renomear</span>
+      </button>
+
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label">Slideshow</span>
+      </button>
+
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label">Copiar para</span>
+      </button>
+
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><path d="M12 11l3 3-3 3"></path><path d="M9 14h6"></path></svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label">Mover para</span>
+      </button>
+
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label">Abrir com</span>
+      </button>
+
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label">Imprimir</span>
+      </button>
+
+      <button type="button" role="menuitem" class="w-full h-[52px] px-3 rounded-md flex items-center gap-4 hover:bg-on-surface/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        <span data-design-text-token="menu-label" class="font-label text-menu-label">Definir como</span>
+      </button>
+    </div>
+
+  </div>
+
+
+</body></html>

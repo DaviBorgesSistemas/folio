@@ -1,0 +1,264 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splash — Folio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#121318',
+        'on-background': '#E3E1E9',
+        'stage': '#0A0A0B',
+        'canvas-outer': '#07070A',
+        'surface': '#1E1F25',
+        'on-surface': '#E3E1E9',
+        'surface-raised': '#292A31',
+        'on-surface-muted': '#C5C5D0',
+        'outline': '#44454F',
+        'primary': '#BFC2FF',
+        'on-primary': '#272A78',
+        'secondary-container': '#3F4165',
+        'on-secondary-container': '#DFE0FF',
+        'danger': '#FFB4AB',
+        'on-danger': '#690005',
+        'snackbar': '#E3E1E9',
+        'on-snackbar': '#121318',
+        'snackbar-action-text': '#3B3E8F',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '12px',
+        'DEFAULT': '12px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'collage-gap': '2px',
+        'grid-gap': '4px',
+        'label-inset': '6px',
+        'grid-padding': '8px',
+        'bar-margin': '14px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'sheet-y': '28px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'button': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-num': ['64px', { lineHeight: '70px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'display-num-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'screen-title': ['34px', { lineHeight: '40px', letterSpacing: '-0.035em', fontWeight: '800' }],
+        'screen-title-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '800' }],
+        'sheet-title': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'topbar-title': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'button-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'item-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'menu-label': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'button-ghost': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'caption-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'snackbar-reveal': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'snackbar-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'snackbar-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    .folio-ambient-bg {
+      background-color: #121318;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(122, 128, 255, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 96% 28%, rgba(255, 128, 190, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 12% 90%, rgba(60, 200, 210, 0.20) 0%, transparent 45%);
+    }
+
+    .folio-logo-tile {
+      width: 120px;
+      height: 120px;
+      border-radius: 36px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px) saturate(1.5);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 18px 50px rgba(122, 128, 255, 0.38);
+      animation: folioLogoIn 480ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    .folio-wordmark {
+      margin-top: 20px;
+      font-size: 38px;
+      line-height: 44px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .folio-tagline {
+      margin-top: 12px;
+    }
+
+    .folio-dots-dock {
+      bottom: 56px;
+    }
+
+    .folio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: #2C2C32;
+      animation: folioDotBlink 1.4s ease-in-out infinite;
+    }
+
+    .folio-dot-1 {
+      animation-delay: 0ms;
+    }
+
+    .folio-dot-2 {
+      background-color: #BFC2FF;
+      animation-delay: 240ms;
+    }
+
+    .folio-dot-3 {
+      animation-delay: 480ms;
+    }
+
+    @keyframes folioLogoIn {
+      from {
+        transform: scale(0.88);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes folioDotBlink {
+      0%, 100% {
+        background-color: #2C2C32;
+        transform: scale(1);
+      }
+      45% {
+        background-color: #BFC2FF;
+        transform: scale(1.1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .folio-logo-tile,
+      .folio-dot {
+        animation: none;
+        transform: none;
+      }
+      .folio-dot-2 {
+        background-color: #BFC2FF;
+      }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased selection:bg-primary selection:text-on-primary">
+  <main class="relative min-h-[884px] w-full folio-ambient-bg flex flex-col items-center justify-center px-gutter-lg overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Center Brand Lockup -->
+    <div class="flex flex-col items-center text-center">
+      <!-- Frosted Glass Tile holding the Folio Mark (~90% fill) -->
+      <div class="folio-logo-tile flex items-center justify-center p-[4px]" aria-hidden="true">
+        <svg viewBox="0 0 108 108" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="folioFrontCard" x1="20" y1="16" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F7F7FF"></stop>
+              <stop offset="100%" stop-color="#D4D7FF"></stop>
+            </linearGradient>
+            <linearGradient id="folioSun" x1="62" y1="26" x2="78" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFD2B8"></stop>
+              <stop offset="100%" stop-color="#FF7A70"></stop>
+            </linearGradient>
+            <filter id="folioCardShadow" x="8" y="8" width="92" height="96" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#7A80FF" flood-opacity="0.38"></feDropShadow>
+            </filter>
+            <clipPath id="folioFrontClip">
+              <rect x="21" y="16" width="66" height="76" rx="15"></rect>
+            </clipPath>
+          </defs>
+
+          <!-- Back left translucent lavender card (-16 deg, 30% opacity) -->
+          <g transform="rotate(-16 54 54)">
+            <rect x="20" y="16" width="66" height="76" rx="15" fill="#BFC2FF" fill-opacity="0.30"></rect>
+          </g>
+
+          <!-- Back right translucent lavender card (+11 deg, 55% opacity) -->
+          <g transform="rotate(11 54 54)">
+            <rect x="22" y="16" width="66" height="76" rx="15" fill="#BFC2FF" fill-opacity="0.55"></rect>
+          </g>
+
+          <!-- Front pale white-lavender card with minimalist landscape -->
+          <g filter="url(#folioCardShadow)">
+            <rect x="21" y="16" width="66" height="76" rx="15" fill="url(#folioFrontCard)"></rect>
+            <g clip-path="url(#folioFrontClip)">
+              <!-- Coral-to-peach sun top right -->
+              <circle cx="70" cy="34" r="7.5" fill="url(#folioSun)"></circle>
+              <!-- Lighter violet mountain range -->
+              <path d="M16 70 L39 50 L58 66 L74 53 L92 70 L92 96 L16 96 Z" fill="#9AA0FF"></path>
+              <!-- Darker navy-indigo mountain range in front -->
+              <path d="M16 79 L34 62 L51 76 L69 57 L92 79 L92 96 L16 96 Z" fill="#272A78"></path>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Wordmark -->
+      <h1 data-design-text-token="screen-title-mobile" class="folio-wordmark font-display text-on-surface">
+        Folio
+      </h1>
+
+      <!-- Tagline -->
+      <p data-design-text-token="body-md" class="folio-tagline font-body text-body-md text-on-surface-muted">
+        Sua galeria, organizada
+      </p>
+    </div>
+
+    <!-- Quiet 3-dot Loading Indicator -->
+    <div class="folio-dots-dock absolute left-1/2 -translate-x-1/2 flex items-center gap-grid-padding" role="status" aria-label="Carregando">
+      <span class="folio-dot folio-dot-1"></span>
+      <span class="folio-dot folio-dot-2"></span>
+      <span class="folio-dot folio-dot-3"></span>
+    </div>
+
+  </main>
+
+
+</body></html>
