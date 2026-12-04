@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:folio/features/vault/presentation/screens/vault_screen.dart';
+import 'package:folio/features/settings/presentation/screens/settings_screen.dart';
 import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:folio/features/folder_images/presentation/screens/all_files_screen.dart';
+import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
+import 'package:folio/features/folders/presentation/screens/widgets/create_album_flow.dart';
+import 'package:folio/features/folders/presentation/screens/widgets/folders_menu_sheet.dart';
+import 'package:folio/shared/widgets/app_snack_bar.dart';
 import 'package:folio/features/folders/presentation/screens/folders_controller.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/folder_search_field.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/photos_loading.dart';
@@ -76,7 +83,8 @@ class _FoldersScreenState extends State<FoldersScreen>
             );
           }
           if (_controller.isInitialLoading) return const PhotosLoading();
-          return Column( 
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _FoldersTop(_controller),
               Expanded(child: _FoldersGrid(_controller)),
@@ -117,9 +125,55 @@ class _FoldersAppBar extends StatelessWidget implements PreferredSizeWidget {
             controller.reconcile();
           },
         ),
-        const SizedBox(width: 12),
+        IconButton(
+          tooltip: 'Mais opções',
+          icon: const Icon(Icons.more_vert),
+          onPressed: () => _openMenu(context),
+        ),
+        const SizedBox(width: 4),
       ],
     );
+  }
+
+  Future<void> _openMenu(BuildContext context) async {
+    final action = await showFoldersMenuSheet(
+      context,
+      isList: controller.isList.value,
+    );
+    if (action == null || !context.mounted) return;
+    switch (action) {
+      case FoldersMenuAction.sort:
+        final option = await showSortDialog(context, controller.sort.value);
+        if (option != null) controller.setSort(option);
+      case FoldersMenuAction.columns:
+        final n = await showColumnsSheet(
+          context,
+          controller.columns.value,
+          options: const [2, 3, 4],
+        );
+        if (n != null) controller.setColumns(n);
+      case FoldersMenuAction.trash:
+        await Navigator.of(
+          context,
+        ).push(FadeRoute(TrashScreen(listener: controller.listener)));
+        controller.reconcile();
+      case FoldersMenuAction.vault:
+        await openVault(context, listener: controller.listener);
+        controller.reconcile();
+      case FoldersMenuAction.newAlbum:
+        await createAlbumFlow(context, controller);
+      case FoldersMenuAction.allFiles:
+        await Navigator.of(
+          context,
+        ).push(FadeRoute(AllFilesScreen(controller: controller)));
+        controller.reconcile();
+      case FoldersMenuAction.listView:
+        controller.toggleList();
+      case FoldersMenuAction.settings:
+        await openSettings(context, onWhatsAppChanged: controller.refresh);
+      case FoldersMenuAction.monthly || FoldersMenuAction.select:
+        AppSnackBar.show(context, 'Em breve');
+    }
   }
 }
 
@@ -191,8 +245,11 @@ class _FoldersGrid extends StatelessWidget {
       listenable: Listenable.merge([
         controller.scan,
         controller.favorites,
-        controller.filter,
+        controller.sort,
         controller.query,
+        controller.columns,
+        controller.isList,
+        controller.createdAlbums,
       ]),
       builder: (context, _) {
         final rows = controller.gridRows;
@@ -209,12 +266,30 @@ class _FoldersGrid extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 if (rows.isEmpty)
-                  const SliverFillRemaining(
+                  SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
                       child: Text(
                         'Nenhuma pasta encontrada',
                         style: TextStyle(fontSize: 16, color: AppColors.muted),
+                      ),
+                    ),
+                  )
+                else if (controller.isList.value)
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    sliver: SliverList.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (context, index) => TileFolder(
+                        rows[index],
+                        key: ValueKey(rows[index].path),
+                        asRow: true,
+                        listener: controller.listener,
+                        destinations: controller.destinations,
+                        onReturn: controller.reconcile,
                       ),
                     ),
                   )
@@ -225,13 +300,12 @@ class _FoldersGrid extends StatelessWidget {
                       vertical: 16,
                     ),
                     sliver: SliverGrid.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            mainAxisExtent: 225,
-                          ),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: controller.columns.value,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        mainAxisExtent: 225,
+                      ),
                       itemCount: rows.length,
                       itemBuilder: (context, index) => TileFolder(
                         rows[index],

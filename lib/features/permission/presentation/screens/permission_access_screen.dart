@@ -84,7 +84,7 @@ class _PermissionStatusCard extends StatelessWidget {
       child: Column(
         spacing: 16,
         children: [
-          const Row(
+          Row(
             spacing: 16,
             children: [
               Icon(Icons.arrow_back),
@@ -102,7 +102,7 @@ class _PermissionStatusCard extends StatelessWidget {
             spacing: 12,
             children: [
               AppSvg.asset(AppSvg.iconTransparent, size: 44),
-              const Text(
+              Text(
                 'Folio',
                 style: TextStyle(
                   fontSize: 18,
@@ -135,7 +135,7 @@ class _AllFilesAccessRow extends StatelessWidget {
       child: Row(
         spacing: 12,
         children: [
-          const Flexible(
+          Flexible(
             child: Text(
               'Acesso para gerenciar todos os arquivos',
               style: TextStyle(fontSize: 16, color: AppColors.text),
@@ -171,7 +171,7 @@ class _DisplayOnlySwitch extends StatelessWidget {
       child: Container(
         width: 22,
         height: 22,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.onAccent,
           shape: BoxShape.circle,
         ),
@@ -198,7 +198,7 @@ class _PermissionPitch extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
+        Text(
           'A permissão de Acesso a Todos os Arquivos é necessária para acessar fotos e vídeos no seu dispositivo. Conceda esta permissão ao Folio para assegurar o uso normal do app.',
           style: TextStyle(fontSize: 16, color: AppColors.muted),
         ),

@@ -46,12 +46,8 @@ class ViewerActionBar extends StatelessWidget {
 }
 
 class _Action extends StatelessWidget {
-  const _Action(
-    this.icon,
-    this.label,
-    this.onTap, {
-    this.color = AppColors.text,
-  });
+  _Action(this.icon, this.label, this.onTap, {Color? color})
+    : color = color ?? AppColors.text;
 
   final IconData icon;
   final String label;

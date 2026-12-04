@@ -197,18 +197,12 @@ class _DestinationRow extends StatelessWidget {
                       location!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.muted,
-                      ),
+                      style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                   if (count != null)
                     Text(
                       formatCount(count!),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: AppColors.muted,
-                      ),
+                      style: TextStyle(fontSize: 16, color: AppColors.muted),
                     ),
                 ],
               ),
@@ -237,12 +231,19 @@ Future<String?> showNameDialog(
   required String title,
   String initial = '',
   String ext = '',
+  String? hint,
 }) {
   return showDialog<String>(
     context: context,
-    builder: (_) => _NameDialog(title: title, initial: initial, ext: ext),
+    builder: (_) =>
+        _NameDialog(title: title, initial: initial, ext: ext, hint: hint),
   );
 }
+
+OutlineInputBorder _pillBorder(Color color) => OutlineInputBorder(
+  borderRadius: BorderRadius.circular(32),
+  borderSide: BorderSide(color: color, width: 2),
+);
 
 /// O controller vive no State: é descartado só depois da animação de saída.
 class _NameDialog extends StatefulWidget {
@@ -250,11 +251,13 @@ class _NameDialog extends StatefulWidget {
     required this.title,
     required this.initial,
     required this.ext,
+    this.hint,
   });
 
   final String title;
   final String initial;
   final String ext;
+  final String? hint;
 
   @override
   State<_NameDialog> createState() => _NameDialogState();
@@ -323,7 +326,19 @@ class _NameDialogState extends State<_NameDialog> {
                 autofocus: true,
                 cursorColor: AppColors.accent,
                 onSubmitted: (_) => _submit(),
-                decoration: InputDecoration(suffixText: widget.ext),
+                decoration: InputDecoration(
+                  suffixText: widget.ext,
+                  hintText: widget.hint,
+                  filled: true,
+                  fillColor: const Color(0x1AFFFFFF),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 16,
+                  ),
+                  border: _pillBorder(Colors.transparent),
+                  enabledBorder: _pillBorder(Colors.transparent),
+                  focusedBorder: _pillBorder(AppColors.accent),
+                ),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -438,7 +453,7 @@ class _IntervalDialogState extends State<_IntervalDialog> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Text(
+                      Text(
                         's',
                         style: TextStyle(fontSize: 16, color: AppColors.muted),
                       ),

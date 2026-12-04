@@ -31,7 +31,7 @@ class _Summary extends StatelessWidget {
     final folders = pluralize(scan.folderCount, 'pasta', 'pastas');
     return Text(
       '${formatCount(scan.found)} imagens · ${scan.folderCount} $folders',
-      style: const TextStyle(fontSize: 16, color: AppColors.muted),
+      style: TextStyle(fontSize: 16, color: AppColors.muted),
     );
   }
 }

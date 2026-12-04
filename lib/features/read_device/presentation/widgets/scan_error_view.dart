@@ -24,7 +24,7 @@ class ScanErrorView extends StatelessWidget {
           isPermissionDenied
               ? 'Permissão necessária'
               : 'Não foi possível ler seu celular',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
             color: AppColors.text,
@@ -35,7 +35,7 @@ class ScanErrorView extends StatelessWidget {
           isPermissionDenied
               ? 'O acesso aos arquivos foi negado. Permita o acesso para o Folio listar as pastas.'
               : 'Algo deu errado ao ler os arquivos do aparelho.',
-          style: const TextStyle(fontSize: 16, color: AppColors.muted),
+          style: TextStyle(fontSize: 16, color: AppColors.muted),
         ),
         const SizedBox(height: 20),
         PrimaryButton(

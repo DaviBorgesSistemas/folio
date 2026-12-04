@@ -29,7 +29,7 @@ Future<bool> showFolioConfirm(
             ),
             Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 height: 1.45,
                 color: AppColors.muted,
@@ -60,12 +60,12 @@ Future<bool> showFolioConfirm(
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill(
+  _Pill(
     this.label, {
     required this.onTap,
     this.fill = const Color(0x1AFFFFFF),
-    this.color = AppColors.text,
-  });
+    Color? color,
+  }) : color = color ?? AppColors.text;
 
   final String label;
   final VoidCallback onTap;

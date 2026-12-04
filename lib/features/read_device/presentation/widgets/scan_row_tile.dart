@@ -25,7 +25,7 @@ class ScanRowTile extends StatelessWidget {
               row.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppColors.text,
@@ -57,7 +57,7 @@ class _StatusIcon extends StatelessWidget {
       width: 22,
       height: 22,
       child: isDone
-          ? const Icon(Icons.check, size: 22, color: AppColors.accent)
+          ? Icon(Icons.check, size: 22, color: AppColors.accent)
           : const Center(child: LoadingDots(dotSize: 4, gap: 1.5)),
     );
   }

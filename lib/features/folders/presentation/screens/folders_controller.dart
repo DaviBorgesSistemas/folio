@@ -1,17 +1,19 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
 import 'package:folio/features/folders/domain/entities/library_listener.dart';
 import 'package:folio/features/read_device/domain/entities/permission_denied_exception.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/features/read_device/domain/usecases/scan_device.dart';
-
-enum FoldersFilter { moreImages, az, recent }
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FoldersController {
   FoldersController(this._scanDevice, this._favoritesRepository) {
     _load();
+    _loadCreatedAlbums();
   }
 
   static const favoritesName = 'Favoritas';
@@ -29,15 +31,28 @@ class FoldersController {
   final _scan = ValueNotifier(ScanState.preparing);
   final _isLoading = ValueNotifier(true);
   final _failure = ValueNotifier<Object?>(null);
-  final _filter = ValueNotifier(FoldersFilter.moreImages);
+  final _sort = ValueNotifier(const SortOption(SortBy.size, ascending: false));
   final _query = ValueNotifier<String?>(null);
+  static const _createdAlbumsKey = 'created_albums';
+
+  /// Álbuns criados no app: o scanner só lista pastas com imagens, então os
+  /// vazios ficam guardados aqui até ganharem a primeira.
+  final _createdAlbums = ValueNotifier<List<String>>(const []);
+  final _columns = ValueNotifier(2);
+  final _isList = ValueNotifier(false);
   StreamSubscription<ScanState>? _scanSubscription;
+
+  ValueListenable<int> get columns => _columns;
+  ValueListenable<bool> get isList => _isList;
+  void toggleList() => _isList.value = !_isList.value;
+  ValueListenable<List<String>> get createdAlbums => _createdAlbums;
+  void setColumns(int value) => _columns.value = value;
 
   ValueListenable<ScanState> get scan => _scan;
   ValueListenable<ScanRow> get favorites => _favorites;
   ValueListenable<bool> get isLoading => _isLoading;
   ValueListenable<Object?> get failure => _failure;
-  ValueListenable<FoldersFilter> get filter => _filter;
+  ValueListenable<SortOption> get sort => _sort;
   ValueListenable<String?> get query => _query;
 
   /// Callbacks que as telas filhas usam para avisar mudanças.
@@ -62,30 +77,61 @@ class FoldersController {
   List<ScanRow> get destinations => [
     for (final row in _scan.value.rows)
       if (row.isDone) row,
+    ..._emptyAlbums(),
   ];
+
+  Iterable<ScanRow> _emptyAlbums() sync* {
+    final scanned = {for (final row in _scan.value.rows) row.path};
+    for (final path in _createdAlbums.value) {
+      if (scanned.contains(path) || !Directory(path).existsSync()) continue;
+      yield ScanRow(
+        name: path.substring(path.lastIndexOf('/') + 1),
+        path: path,
+        count: 0,
+        isDone: true,
+      );
+    }
+  }
+
+  Future<void> _loadCreatedAlbums() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_isDisposed) return;
+    _createdAlbums.value = prefs.getStringList(_createdAlbumsKey) ?? const [];
+  }
+
+  /// Registra um álbum recém-criado (ainda sem imagens) para aparecer na grade.
+  Future<void> addCreatedAlbum(String path) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_isDisposed) return;
+    final paths = [..._createdAlbums.value.where((p) => p != path), path];
+    _createdAlbums.value = paths;
+    await prefs.setStringList(_createdAlbumsKey, paths);
+  }
 
   List<ScanRow> get sortedRows {
     final term = _term;
-    final rows = _scan.value.rows
-        .where((row) => row.isDone && row.name.toLowerCase().contains(term))
-        .toList();
-    switch (_filter.value) {
-      case FoldersFilter.moreImages:
-        rows.sort((a, b) => b.count.compareTo(a.count));
-      case FoldersFilter.az:
-        rows.sort(
-          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-        );
-      case FoldersFilter.recent:
-        final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-        rows.sort(
-          (a, b) => (b.modified ?? epoch).compareTo(a.modified ?? epoch),
-        );
-    }
+    final rows =
+        _scan.value.rows
+            .where((row) => row.isDone && row.name.toLowerCase().contains(term))
+            .toList()
+          ..addAll(
+            _emptyAlbums().where((r) => r.name.toLowerCase().contains(term)),
+          );
+    final sort = _sort.value;
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    int compare(ScanRow a, ScanRow b) => switch (sort.by) {
+      // Tamanho = quantidade de imagens (o scanner não soma bytes).
+      SortBy.size => a.count.compareTo(b.count),
+      SortBy.name => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      // O Android não expõe criação de pasta: usa a última modificação.
+      SortBy.created ||
+      SortBy.modified => (a.modified ?? epoch).compareTo(b.modified ?? epoch),
+    };
+    rows.sort((a, b) => sort.ascending ? compare(a, b) : compare(b, a));
     return rows;
   }
 
-  void setFilter(FoldersFilter newFilter) => _filter.value = newFilter;
+  void setSort(SortOption option) => _sort.value = option;
 
   void openSearch() => _query.value = '';
 
@@ -247,7 +293,10 @@ class FoldersController {
     _favorites.dispose();
     _isLoading.dispose();
     _failure.dispose();
-    _filter.dispose();
+    _sort.dispose();
     _query.dispose();
+    _columns.dispose();
+    _isList.dispose();
+    _createdAlbums.dispose();
   }
 }

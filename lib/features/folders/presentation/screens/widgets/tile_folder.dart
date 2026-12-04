@@ -1,3 +1,4 @@
+import 'package:folio/shared/widgets/shimmer_box.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/shared/media/media_image.dart';
 import 'package:folio/core/navigation/fade_route.dart';
@@ -15,7 +16,11 @@ class TileFolder extends StatelessWidget {
     this.listener,
     this.onReturn,
     this.destinations = const [],
+    this.asRow = false,
   });
+
+  /// Linha da visão em lista (capa à esquerda, nome e contagem, seta).
+  final bool asRow;
 
   final ScanRow row;
   final List<ScanRow> destinations;
@@ -38,26 +43,85 @@ class TileFolder extends StatelessWidget {
         );
         onReturn?.call();
       },
-      child: GlassBox(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Center(
-                child: _CoverMosaic(
-                  covers: row.covers,
-                  showFavorite: row.isFavorites,
-                ),
+      child: asRow
+          ? _FolderRow(row)
+          : GlassBox(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: _CoverMosaic(
+                        covers: row.covers,
+                        showFavorite: row.isFavorites,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: _FolderCaption(row),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _FolderCaption(row),
+    );
+  }
+}
+
+class _FolderRow extends StatelessWidget {
+  const _FolderRow(this.row);
+
+  final ScanRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        spacing: 24,
+        children: [
+          SizedBox.square(
+            dimension: 104,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: row.covers.isEmpty
+                        ? const _EmptyCover()
+                        : _CoverImage(row.covers.first),
+                  ),
+                ),
+                if (row.isFavorites)
+                  const Positioned(left: 8, bottom: 8, child: _FavoriteBadge()),
+              ],
             ),
-          ],
-        ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  row.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.text,
+                  ),
+                ),
+                Text(
+                  formatCount(row.count),
+                  style: TextStyle(fontSize: 18, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, size: 32, color: AppColors.muted),
+        ],
       ),
     );
   }
@@ -78,7 +142,7 @@ class _FolderCaption extends StatelessWidget {
           row.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: AppColors.text,
@@ -86,7 +150,7 @@ class _FolderCaption extends StatelessWidget {
         ),
         Text(
           '${formatCount(row.count)} $imagesLabel',
-          style: const TextStyle(fontSize: 14, color: AppColors.muted),
+          style: TextStyle(fontSize: 14, color: AppColors.muted),
         ),
       ],
     );
@@ -165,6 +229,7 @@ class _CoverImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Image(
       image: mediaImage(path, cacheWidth: _decodeWidth),
+      frameBuilder: thumbFrameBuilder,
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
@@ -179,7 +244,7 @@ class _EmptyCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Colors.white.withValues(alpha: 0.06),
+      color: AppColors.text.withValues(alpha: AppColors.isDark ? 0.06 : 0.09),
       child: const SizedBox.expand(),
     );
   }
@@ -193,10 +258,16 @@ class _FavoriteBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.black.withValues(alpha: 0.45),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+        color: AppColors.isDark
+            ? Colors.black.withValues(alpha: 0.45)
+            : AppColors.surface,
+        border: Border.all(
+          color: AppColors.isDark
+              ? Colors.white.withValues(alpha: 0.15)
+              : AppColors.line,
+        ),
       ),
-      child: const SizedBox.square(
+      child: SizedBox.square(
         dimension: 32,
         child: Icon(Icons.favorite, size: 16, color: AppColors.accent),
       ),

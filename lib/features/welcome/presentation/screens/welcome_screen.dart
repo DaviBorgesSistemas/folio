@@ -33,7 +33,7 @@ class WelcomeScreen extends StatelessWidget {
         children: [
           const FoundImagesTile(),
           const Spacer(),
-          const _ScreenPadding(
+          _ScreenPadding(
             child: Text(
               'Suas fotos,\nseparadas por pasta',
               style: TextStyle(
@@ -45,7 +45,7 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          const _ScreenPadding(
+          _ScreenPadding(
             child: Text(
               'O Folio lê as imagens do seu celular e mostra cada pasta em um só lugar.',
               style: TextStyle(fontSize: 16, color: AppColors.muted),
@@ -113,12 +113,9 @@ class _Benefit extends StatelessWidget {
             shape: BoxShape.circle,
             color: AppColors.accent.withValues(alpha: 0.15),
           ),
-          child: const Icon(Icons.check, size: 12, color: AppColors.accent),
+          child: Icon(Icons.check, size: 12, color: AppColors.accent),
         ),
-        Text(
-          title,
-          style: const TextStyle(fontSize: 16, color: AppColors.text),
-        ),
+        Text(title, style: TextStyle(fontSize: 16, color: AppColors.text)),
       ],
     );
   }

@@ -70,7 +70,7 @@ class _SplashLogoState extends State<SplashLogo>
         _FadeUp(
           animation: _name,
           distance: 12,
-          child: const Text(
+          child: Text(
             'Folio',
             style: TextStyle(
               fontSize: 38,
@@ -85,7 +85,7 @@ class _SplashLogoState extends State<SplashLogo>
         _FadeUp(
           animation: _tagline,
           distance: 10,
-          child: const Text(
+          child: Text(
             'Sua galeria, organizada',
             style: TextStyle(
               fontSize: 15,

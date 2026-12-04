@@ -1,3 +1,4 @@
+import 'package:folio/shared/widgets/shimmer_box.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:folio/features/editor/presentation/screens/image_editor_screen.dart';
 import 'package:folio/features/folder_images/data/folder_images_loader.dart';
 import 'package:folio/features/folder_images/data/image_file_operations.dart';
 import 'package:folio/features/folder_images/presentation/screens/collage_screen.dart';
@@ -16,6 +18,7 @@ import 'package:folio/features/viewer/presentation/screens/image_viewer_screen.d
 import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
 import 'package:folio/features/folder_images/presentation/widgets/selection_bar.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/photos_loading.dart';
+import 'package:folio/features/read_device/data/datasources/device_scanner.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
 import 'package:folio/shared/widgets/delete_sheet.dart';
@@ -244,7 +247,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
       case MoreAction.favorite:
         _favoriteSelected();
       case MoreAction.edit:
-        _showMessage('Editar ainda não está disponível');
+        _editSelected();
       case MoreAction.setAs:
         _showMessage('Definir como ainda não está disponível');
       case MoreAction.collage:
@@ -391,6 +394,23 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
     widget.listener?.onRemoved?.call([path]);
     widget.listener?.onRestored?.call([target]);
     await _carryFavorites({path: target});
+  }
+
+  Future<void> _editSelected() async {
+    final path = _selected?.singleOrNull;
+    if (path == null) return;
+    if (isVideoPath(path)) {
+      _showMessage('Só é possível editar imagens');
+      return;
+    }
+    final saved = await Navigator.of(
+      context,
+    ).push<String>(imageEditorRoute(path));
+    if (saved == null || !mounted) return;
+    setState(() => _selected = null);
+    widget.listener?.onRestored?.call([saved]);
+    await _load();
+    if (mounted) _showMessage('Edição salva como nova imagem');
   }
 
   Future<void> _shareSelected() async {
@@ -559,7 +579,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
           ),
           Text(
             '${formatCount(count)} ${pluralize(count, 'imagem', 'imagens')}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w400,
               color: AppColors.muted,
@@ -612,7 +632,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
               child: Row(
                 spacing: 12,
                 children: [
-                  const Icon(Icons.search, color: AppColors.muted),
+                  Icon(Icons.search, color: AppColors.muted),
                   Expanded(
                     child: TextField(
                       controller: _queryController,
@@ -621,7 +641,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
                       cursorColor: AppColors.accent,
                       textInputAction: TextInputAction.search,
                       style: const TextStyle(fontSize: 16),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Nome',
                         hintStyle: TextStyle(color: AppColors.muted),
                         border: InputBorder.none,
@@ -636,7 +656,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
                         _queryController.clear();
                         setState(() => _query = '');
                       },
-                      child: const Icon(
+                      child: Icon(
                         Icons.cancel,
                         size: 22,
                         color: AppColors.muted,
@@ -648,7 +668,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
           ),
           TextButton(
             onPressed: _closeSearch,
-            child: const Text(
+            child: Text(
               'Cancelar',
               style: TextStyle(
                 fontSize: 15,
@@ -741,6 +761,7 @@ class _ImageTile extends StatelessWidget {
                 tag: imageHeroTag(path),
                 child: Image(
                   image: mediaImage(path, cacheWidth: decodeWidth),
+                  frameBuilder: thumbFrameBuilder,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) =>
                       ColoredBox(color: Colors.white.withValues(alpha: 0.06)),
@@ -757,7 +778,7 @@ class _ImageTile extends StatelessWidget {
             if (isSelecting)
               Positioned(left: 8, top: 8, child: SelectCircle(isSelected)),
             if (isFavorite)
-              const Positioned(
+              Positioned(
                 right: 8,
                 bottom: 8,
                 child: Icon(
@@ -792,7 +813,7 @@ class _NameLabel extends StatelessWidget {
             TextSpan(text: name.substring(0, at)),
             TextSpan(
               text: name.substring(at, at + term.length),
-              style: const TextStyle(
+              style: TextStyle(
                 backgroundColor: AppColors.accent,
                 color: AppColors.onAccent,
                 fontWeight: FontWeight.w700,

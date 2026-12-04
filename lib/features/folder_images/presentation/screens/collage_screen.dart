@@ -66,7 +66,7 @@ class _CollageScreenState extends State<CollageScreen> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 'Usando as $_maxImages primeiras imagens.',
-                style: const TextStyle(color: AppColors.muted),
+                style: TextStyle(color: AppColors.muted),
               ),
             ),
           Expanded(

@@ -17,7 +17,7 @@ class ScanProgress extends StatelessWidget {
       children: [
         _ProgressBar(progress: state.progress),
         const SizedBox(height: 8),
-        Text(_label, style: const TextStyle(color: AppColors.muted)),
+        Text(_label, style: TextStyle(color: AppColors.muted)),
       ],
     );
   }

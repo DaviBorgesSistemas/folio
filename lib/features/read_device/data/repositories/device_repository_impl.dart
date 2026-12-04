@@ -5,11 +5,13 @@ import 'package:folio/features/read_device/data/datasources/device_scanner.dart'
 import 'package:folio/features/read_device/domain/entities/permission_denied_exception.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/features/read_device/domain/repositories/device_repository.dart';
+import 'package:folio/features/settings/data/app_settings.dart';
 
 class DeviceRepositoryImpl implements DeviceRepository {
-  DeviceRepositoryImpl(this._permissions);
+  DeviceRepositoryImpl(this._permissions, this._settings);
 
   final PermissionRepository _permissions;
+  final AppSettings _settings;
 
   StreamController<ScanState> _updates = StreamController.broadcast();
   ScanState? _latest;
@@ -39,7 +41,9 @@ class DeviceRepositoryImpl implements DeviceRepository {
       if (!await _permissions.isGranted()) {
         throw const PermissionDeniedException();
       }
-      await for (final state in scanStorage()) {
+      await for (final state in scanStorage(
+        includeWhatsApp: _settings.showWhatsApp.value,
+      )) {
         _latest = state;
         updates.add(state);
       }

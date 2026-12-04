@@ -9,18 +9,26 @@ import 'package:folio/features/read_device/domain/repositories/device_repository
 import 'package:folio/features/read_device/domain/usecases/scan_device.dart';
 import 'package:folio/features/trash/data/repositories/trash_repository_impl.dart';
 import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
+import 'package:folio/features/settings/data/app_settings.dart';
+import 'package:folio/features/vault/data/vault_repository_impl.dart';
+import 'package:folio/features/vault/domain/repositories/vault_repository.dart';
 import 'package:get_it/get_it.dart';
 
 final getIt = GetIt.instance;
 
-void setupLocator() {
+Future<void> setupLocator() async {
   getIt
+    ..registerSingleton<AppSettings>(await AppSettings.load())
     ..registerLazySingleton<OnboardingRepository>(OnboardingRepositoryImpl.new)
     ..registerLazySingleton<FavoritesRepository>(FavoritesRepositoryImpl.new)
     ..registerLazySingleton<TrashRepository>(TrashRepositoryImpl.new)
+    ..registerLazySingleton<VaultRepository>(VaultRepositoryImpl.new)
     ..registerLazySingleton<PermissionRepository>(PermissionRepositoryImpl.new)
     ..registerLazySingleton<DeviceRepository>(
-      () => DeviceRepositoryImpl(getIt<PermissionRepository>()),
+      () => DeviceRepositoryImpl(
+        getIt<PermissionRepository>(),
+        getIt<AppSettings>(),
+      ),
     )
     ..registerLazySingleton<ScanDevice>(
       () => ScanDevice(getIt<DeviceRepository>()),

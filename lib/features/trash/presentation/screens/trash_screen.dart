@@ -151,7 +151,7 @@ class _TrashScreenState extends State<TrashScreen> {
                     if (entries != null)
                       Text(
                         '${formatCount(count)} ${pluralize(count, 'imagem', 'imagens')}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                           color: AppColors.muted,
@@ -388,7 +388,7 @@ class _EmptyTrash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 32),
         child: Column(

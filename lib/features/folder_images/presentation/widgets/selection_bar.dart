@@ -10,8 +10,8 @@ class SelectionBar extends StatelessWidget {
     required this.onShare,
     required this.onFavorite,
     required this.onDelete,
-    required this.single,
-    required this.onMore,
+    this.single = false,
+    this.onMore,
   });
 
   final bool enabled;
@@ -21,7 +21,7 @@ class SelectionBar extends StatelessWidget {
 
   /// Há exatamente uma imagem selecionada (libera Renomear, Editar etc.).
   final bool single;
-  final void Function(MoreAction action) onMore;
+  final void Function(MoreAction action)? onMore;
 
   /// Uma imagem: Renomear, Editar e Definir como. Duas ou mais: Colagem.
   List<(MoreAction, IconData, String)> get _moreActions => [
@@ -43,7 +43,7 @@ class SelectionBar extends StatelessWidget {
         for (final a in _moreActions) (value: a.$1, icon: a.$2, label: a.$3),
       ],
     );
-    if (action != null) onMore(action);
+    if (action != null) onMore?.call(action);
   }
 
   @override
@@ -78,16 +78,17 @@ class SelectionBar extends StatelessWidget {
                 onTap: enabled ? onDelete : null,
               ),
             ),
-            Expanded(
-              child: Builder(
-                builder: (context) => _BarButton(
-                  icon: Icons.more_horiz,
-                  label: 'Mais',
-                  color: AppColors.text,
-                  onTap: enabled ? () => _openMore(context) : null,
+            if (onMore != null)
+              Expanded(
+                child: Builder(
+                  builder: (context) => _BarButton(
+                    icon: Icons.more_horiz,
+                    label: 'Mais',
+                    color: AppColors.text,
+                    onTap: enabled ? () => _openMore(context) : null,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

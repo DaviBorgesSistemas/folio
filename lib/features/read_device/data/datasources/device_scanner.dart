@@ -34,8 +34,23 @@ typedef _DatedImage = ({String path, DateTime modified});
 typedef _FolderImages = ({int count, List<String> covers, DateTime? modified});
 final _unknownDate = DateTime.fromMillisecondsSinceEpoch(0);
 
-Stream<ScanState> scanStorage() async* {
-  final folders = await _listFolders(Directory(_storageRoot));
+/// Pastas de mídia do WhatsApp (Android 11+ guarda fora das pastas públicas).
+const _whatsAppMediaRoots = [
+  '$_storageRoot/Android/media/com.whatsapp/WhatsApp/Media',
+  '$_storageRoot/Android/media/com.whatsapp.w4b/WhatsApp Business/Media',
+];
+
+/// Stickers, fotos de perfil e afins não são "mídia baixada".
+final _whatsAppExcluded = RegExp(
+  r'sticker|profile|avatar|wallpaper|backup|database|status',
+  caseSensitive: false,
+);
+
+Stream<ScanState> scanStorage({bool includeWhatsApp = false}) async* {
+  final folders = await _listFolders(
+    Directory(_storageRoot),
+    includeWhatsApp: includeWhatsApp,
+  );
   final rows = <ScanRow>[];
   var imagesFound = 0;
 
@@ -79,15 +94,31 @@ Stream<ScanState> scanStorage() async* {
 Stream<FileSystemEntity> _listEntitiesIgnoringErrors(Directory folder) =>
     folder.list(followLinks: false).handleError((_) {});
 
-Future<List<Directory>> _listFolders(Directory root) async {
+Future<List<Directory>> _listFolders(
+  Directory root, {
+  required bool includeWhatsApp,
+}) async {
   final folders = <Directory>[root];
   final pending = <Directory>[root];
+  if (includeWhatsApp) {
+    for (final path in _whatsAppMediaRoots) {
+      final media = Directory(path);
+      if (!await media.exists()) continue;
+      await for (final entity in _listEntitiesIgnoringErrors(media)) {
+        if (entity is! Directory) continue;
+        final name = _baseName(entity.path);
+        if (name.startsWith('.') || _whatsAppExcluded.hasMatch(name)) continue;
+        folders.add(entity);
+      }
+    }
+  }
 
   while (pending.isNotEmpty) {
     final parent = pending.removeLast();
     await for (final entity in _listEntitiesIgnoringErrors(parent)) {
       if (entity is! Directory) continue;
       if (_isIgnoredFolder(entity, parent, root)) continue;
+      if (_isWhatsApp(entity, includeWhatsApp)) continue;
       folders.add(entity);
       pending.add(entity);
     }
@@ -148,5 +179,13 @@ bool isVideoPath(String path) => _videoExtensions.contains(_extensionOf(path));
 
 /// Foto ou vídeo: tudo que o app lista.
 bool isMediaPath(String path) => isImagePath(path) || isVideoPath(path);
+
+/// Pastas públicas do WhatsApp ("WhatsApp", "WhatsApp Images"…): só entram
+/// quando o usuário liga a opção, e mesmo assim sem stickers e afins.
+bool _isWhatsApp(Directory folder, bool includeWhatsApp) {
+  final name = _baseName(folder.path);
+  if (!name.toLowerCase().startsWith('whatsapp')) return false;
+  return !includeWhatsApp || _whatsAppExcluded.hasMatch(name);
+}
 
 String _baseName(String path) => path.split(RegExp(r'[\/]')).last;

@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
+import 'package:folio/features/editor/presentation/screens/image_editor_screen.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:folio/features/folder_images/data/folder_images_loader.dart';
 import 'package:folio/features/folder_images/data/image_file_operations.dart';
@@ -18,6 +19,8 @@ import 'package:folio/features/folder_images/presentation/widgets/folder_action_
 import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
+import 'package:folio/features/vault/domain/repositories/vault_repository.dart';
+import 'package:folio/features/vault/presentation/screens/vault_screen.dart';
 import 'package:folio/features/viewer/presentation/widgets/image_info_sheet.dart';
 import 'package:folio/features/viewer/presentation/widgets/viewer_action_bar.dart';
 import 'package:folio/features/read_device/data/datasources/device_scanner.dart';
@@ -84,6 +87,7 @@ class ImageViewerScreen extends StatefulWidget {
 class _ImageViewerScreenState extends State<ImageViewerScreen> {
   final _favoritesRepository = getIt<FavoritesRepository>();
   final _trash = getIt<TrashRepository>();
+  final _vault = getIt<VaultRepository>();
   late final List<FolderImage> _images = List.of(widget.images);
   late final Set<String> _favorites = {...widget.favorites};
   late final PageController _pages = PageController(
@@ -219,6 +223,41 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
     );
   }
 
+  /// "Bloquear": tira a imagem da galeria e guarda no Cofre.
+  Future<void> _lock() async {
+    final image = _current;
+    final position = _index;
+    if (!await ensureVaultPin(context) || !mounted) return;
+    final moved = await _vault.lock([image.path]);
+    if (!mounted || moved.isEmpty) return;
+    widget.onRemoved?.call(moved);
+    if (_images.length == 1) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _images.removeAt(position);
+        _index = position.clamp(0, _images.length - 1);
+        _isZoomed = false;
+      });
+    }
+    if (!mounted) return;
+    showFolioSnackBar(
+      context,
+      'Movida para o Cofre',
+      actionLabel: 'Desfazer',
+      onAction: () async {
+        await _vault.unlock(moved);
+        widget.onRestored?.call(moved);
+        if (!mounted) return;
+        setState(() {
+          _images.insert(position.clamp(0, _images.length), image);
+          _index = position.clamp(0, _images.length - 1);
+        });
+        if (_pages.hasClients) _pages.jumpToPage(_index);
+      },
+    );
+  }
+
   Future<void> _share() =>
       SharePlus.instance.share(ShareParams(files: [XFile(_current.path)]));
 
@@ -261,6 +300,33 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
       case _More.setAs:
         _comingSoon('Definir como');
     }
+  }
+
+  Future<void> _edit() async {
+    final path = _current.path;
+    if (isVideoPath(path)) {
+      showFolioSnackBar(context, 'Só é possível editar imagens');
+      return;
+    }
+    final saved = await Navigator.of(
+      context,
+    ).push<String>(imageEditorRoute(path));
+    if (saved == null || !mounted) return;
+    final image = await readFolderImage(File(saved));
+    if (!mounted) return;
+    setState(() {
+      _images.insert(_index + 1, image);
+      _isZoomed = false;
+    });
+    widget.onChanged?.call(const [], [saved]);
+    if (_pages.hasClients) {
+      _pages.animateToPage(
+        _index + 1,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+    showFolioSnackBar(context, 'Edição salva como nova imagem');
   }
 
   Future<void> _openWith() async {
@@ -464,9 +530,9 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
                 bottom: 14 + MediaQuery.viewPaddingOf(context).bottom,
                 child: ViewerActionBar(
                   onShare: _share,
-                  onLock: () => _comingSoon('Bloquear'),
+                  onLock: _lock,
                   onDelete: _delete,
-                  onEdit: () => _comingSoon('Editar'),
+                  onEdit: _edit,
                   onMore: _openMore,
                 ),
               ),
@@ -574,10 +640,7 @@ class _TopBar extends StatelessWidget {
                     ),
                     Text(
                       position,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.muted,
-                      ),
+                      style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                   ],
                 ),

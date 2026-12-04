@@ -30,7 +30,8 @@ class _PermissionExplanation extends StatelessWidget {
 
   final VoidCallback onConfirm;
 
-  static const _bodyStyle = TextStyle(fontSize: 16, color: AppColors.muted);
+  static TextStyle get _bodyStyle =>
+      TextStyle(fontSize: 16, color: AppColors.muted);
 
   @override
   Widget build(BuildContext context) {
@@ -44,9 +45,9 @@ class _PermissionExplanation extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.lock_outline, size: 40, color: AppColors.accent),
+          Icon(Icons.lock_outline, size: 40, color: AppColors.accent),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'Por que precisamos dessa permissão?',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -57,7 +58,7 @@ class _PermissionExplanation extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text.rich(
+          Text.rich(
             TextSpan(
               text:
                   'Devido às restrições do sistema, o Android 11 e versões superiores exigem ',
@@ -77,7 +78,7 @@ class _PermissionExplanation extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const Text.rich(
+          Text.rich(
             TextSpan(
               text:
                   '1. Esta permissão será usada somente para acessar fotos e vídeos no seu dispositivo e ',
@@ -95,7 +96,7 @@ class _PermissionExplanation extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             '2. "Acesso a todos os arquivos" também é bastante considerado pelo Google. Qualquer app que solicite esta permissão precisa passar por um processo de avaliação rigoroso antes de ser disponibilizado no Google Play.',
             style: _bodyStyle,
           ),
@@ -113,7 +114,7 @@ class _GlassSheet extends StatelessWidget {
 
   final Widget child;
 
-  static const _shape = _TopOutlineBorder();
+  static ShapeBorder get _shape => _TopOutlineBorder();
   static const _shadowColor = Color(0x59000000);
   static const _blurSigma = 22.0;
 
@@ -122,7 +123,7 @@ class _GlassSheet extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        const Positioned.fill(
+        Positioned.fill(
           child: ClipPath(
             clipper: _OutsideShapeClipper(_shape),
             child: DecoratedBox(
@@ -140,11 +141,11 @@ class _GlassSheet extends StatelessWidget {
           ),
         ),
         ClipPath(
-          clipper: const ShapeBorderClipper(shape: _shape),
+          clipper: ShapeBorderClipper(shape: _shape),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
             child: DecoratedBox(
-              decoration: const ShapeDecoration(
+              decoration: ShapeDecoration(
                 color: AppColors.glassBarTint,
                 shape: _shape,
               ),
@@ -158,10 +159,8 @@ class _GlassSheet extends StatelessWidget {
 }
 
 class _TopOutlineBorder extends ShapeBorder {
-  const _TopOutlineBorder({
-    this.radius = 24,
-    this.color = AppColors.glassBorder,
-  });
+  _TopOutlineBorder({this.radius = 24, Color? color})
+    : color = color ?? AppColors.glassBorder;
 
   final double radius;
   final Color color;

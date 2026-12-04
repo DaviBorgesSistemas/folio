@@ -3,22 +3,26 @@ import 'dart:io';
 
 import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
 
-const _trashDir = '/storage/emulated/0/.FolioTrash';
 const _indexName = '.index.json';
 
 /// Lixeira própria: move (renomeia) os arquivos para uma pasta oculta no
-/// mesmo volume e guarda de onde vieram em um índice JSON.
+/// mesmo volume e guarda de onde vieram em um índice JSON. O Cofre reusa a
+/// mesma mecânica com outra pasta.
 class TrashRepositoryImpl implements TrashRepository {
+  TrashRepositoryImpl({this.folder = '/storage/emulated/0/.FolioTrash'});
+
+  final String folder;
+
   Future<Directory> _dir() async {
-    final dir = Directory(_trashDir);
+    final dir = Directory(folder);
     if (!await dir.exists()) {
       await dir.create(recursive: true);
-      await File('$_trashDir/.nomedia').create();
+      await File('$folder/.nomedia').create();
     }
     return dir;
   }
 
-  File get _indexFile => File('$_trashDir/$_indexName');
+  File get _indexFile => File('$folder/$_indexName');
 
   Future<Map<String, dynamic>> _readIndex() async {
     try {
@@ -43,12 +47,8 @@ class TrashRepositoryImpl implements TrashRepository {
     for (var i = 0; i < paths.length; i++) {
       final original = paths[i];
       final name = original.split(RegExp(r'[\/]')).last;
-      final target = '$_trashDir/${now.millisecondsSinceEpoch}_${i}_$name';
-      try {
-        await File(original).rename(target);
-      } catch (_) {
-        continue;
-      }
+      final target = '$folder/${now.millisecondsSinceEpoch}_${i}_$name';
+      if (!await _move(original, target)) continue;
       index[target] = {'original': original, 'at': now.millisecondsSinceEpoch};
       moved.add(
         TrashEntry(trashPath: target, originalPath: original, deletedAt: now),
@@ -90,11 +90,34 @@ class TrashRepositoryImpl implements TrashRepository {
       final target = await _freePath(entry.originalPath);
       try {
         await Directory(File(target).parent.path).create(recursive: true);
-        await File(entry.trashPath).rename(target);
-        index.remove(entry.trashPath);
+        if (await _move(entry.trashPath, target)) {
+          index.remove(entry.trashPath);
+        }
       } catch (_) {}
     }
     await _writeIndex(index);
+  }
+
+  /// Renomeia; se for outro volume (ex.: armazenamento privado do app),
+  /// copia e só apaga a origem depois de conferir o tamanho.
+  Future<bool> _move(String from, String to) async {
+    try {
+      await File(from).rename(to);
+      return true;
+    } on FileSystemException {
+      try {
+        final source = File(from);
+        await source.copy(to);
+        if (await File(to).length() != await source.length()) {
+          await File(to).delete();
+          return false;
+        }
+        await source.delete();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
   }
 
   /// Se já existe outro arquivo no caminho original, acrescenta "(1)", "(2)"…

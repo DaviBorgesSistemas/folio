@@ -32,7 +32,7 @@ class _FolderPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Row(
+        Row(
           children: [
             Icon(Icons.folder_outlined, size: 20, color: AppColors.accent),
             SizedBox(width: 8),
@@ -83,7 +83,7 @@ class _FoldersFoundBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(36),
         color: AppColors.accent,
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.folder_special_rounded, color: AppColors.onAccentStrong),

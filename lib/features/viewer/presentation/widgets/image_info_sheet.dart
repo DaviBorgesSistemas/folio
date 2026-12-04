@@ -79,7 +79,7 @@ class _InfoSheet extends StatelessWidget {
                       Expanded(
                         child: Text(
                           value,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             color: AppColors.muted,
                           ),
@@ -178,10 +178,7 @@ Future<void> showSelectionInfoSheet(
                   Expanded(
                     child: Text(
                       value,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        color: AppColors.muted,
-                      ),
+                      style: TextStyle(fontSize: 15, color: AppColors.muted),
                     ),
                   ),
                 ],

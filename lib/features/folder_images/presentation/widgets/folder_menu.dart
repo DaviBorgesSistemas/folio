@@ -150,7 +150,7 @@ Future<T?> showFolioMenu<T>(
             elevation: 8,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
-              side: const BorderSide(color: AppColors.glassBorder),
+              side: BorderSide(color: AppColors.glassBorder),
             ),
             clipBehavior: Clip.antiAlias,
             child: Padding(
@@ -171,7 +171,7 @@ Future<T?> showFolioMenu<T>(
                               Icon(item.icon, size: 22, color: AppColors.text),
                               Text(
                                 item.label,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.text,
@@ -217,20 +217,31 @@ class FolioMenuButton<T> extends StatelessWidget {
 }
 
 Future<SortOption?> showSortDialog(BuildContext context, SortOption current) {
-  return showDialog<SortOption>(
+  return showModalBottomSheet<SortOption>(
     context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
     builder: (_) => _SortDialog(current),
   );
 }
 
-Future<int?> showColumnsSheet(BuildContext context, int current) {
+Future<int?> showColumnsSheet(
+  BuildContext context,
+  int current, {
+  List<int> options = const [2, 3, 4, 5, 6],
+}) {
   return showModalBottomSheet<int>(
     context: context,
     backgroundColor: Colors.transparent,
     builder: (context) => GlassBox(
       radius: 28,
       tint: AppColors.glassBarTint,
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        28,
+        24,
+        24 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,7 +251,7 @@ Future<int?> showColumnsSheet(BuildContext context, int current) {
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
-          for (final n in const [2, 3, 4, 5, 6])
+          for (final n in options)
             _RadioRow(
               label: '$n colunas',
               selected: n == current,
@@ -267,13 +278,16 @@ class _SortDialogState extends State<_SortDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+    return SingleChildScrollView(
       child: GlassBox(
         radius: 28,
         tint: AppColors.glassBarTint,
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          28,
+          24,
+          24 + MediaQuery.viewPaddingOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,7 +383,7 @@ class _RadioRow extends StatelessWidget {
                     : Border.all(color: AppColors.muted, width: 2),
               ),
               child: selected
-                  ? const Icon(Icons.check, size: 18, color: AppColors.onAccent)
+                  ? Icon(Icons.check, size: 18, color: AppColors.onAccent)
                   : null,
             ),
           ],

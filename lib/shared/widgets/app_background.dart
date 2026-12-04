@@ -10,8 +10,10 @@ class AppBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        const Positioned.fill(
-          child: RepaintBoundary(child: CustomPaint(painter: _GlowPainter())),
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(painter: _GlowPainter(AppColors.isDark)),
+          ),
         ),
         child,
       ],
@@ -36,10 +38,12 @@ class _Glow {
 }
 
 class _GlowPainter extends CustomPainter {
-  const _GlowPainter();
+  const _GlowPainter(this.dark);
+
+  final bool dark;
 
   static const _fadeOutStop = 0.7;
-  static const _glows = [
+  static List<_Glow> get _glows => [
     _Glow(
       centerX: 0.08,
       centerY: 0.00,
@@ -95,7 +99,8 @@ class _GlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _GlowPainter oldDelegate) =>
+      oldDelegate.dark != dark;
 }
 
 class _MatrixGradientTransform extends GradientTransform {

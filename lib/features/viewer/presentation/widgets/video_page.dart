@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:folio/core/di/service_locator.dart';
+import 'package:folio/features/settings/data/app_settings.dart';
 import 'package:folio/features/viewer/presentation/screens/image_viewer_screen.dart';
 import 'package:folio/shared/media/media_image.dart';
 import 'package:video_player/video_player.dart';
@@ -20,9 +22,28 @@ class _VideoPageState extends State<VideoPage> {
   VideoPlayerController? _controller;
 
   @override
+  void initState() {
+    super.initState();
+    _autoplayIfActive();
+  }
+
+  @override
   void didUpdateWidget(VideoPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.isActive) _controller?.pause();
+    if (!widget.isActive) {
+      _controller?.pause();
+    } else if (!oldWidget.isActive) {
+      _autoplayIfActive();
+    }
+  }
+
+  /// "Reproduzir vídeos automaticamente": ao ficar visível, já começa.
+  void _autoplayIfActive() {
+    if (!widget.isActive || _controller != null) return;
+    if (!getIt<AppSettings>().autoplayVideos.value) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller == null && widget.isActive) _start();
+    });
   }
 
   @override
@@ -36,7 +57,8 @@ class _VideoPageState extends State<VideoPage> {
     setState(() => _controller = controller);
     await controller.initialize();
     await controller.setLooping(true);
-    await controller.play();
+    if (!mounted) return;
+    if (widget.isActive) await controller.play();
     if (mounted) setState(() {});
   }
 

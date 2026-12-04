@@ -18,7 +18,7 @@ class SelectCircle extends StatelessWidget {
         border: selected ? null : Border.all(color: Colors.white, width: 2),
       ),
       child: selected
-          ? const Icon(Icons.check, size: 16, color: AppColors.onAccent)
+          ? Icon(Icons.check, size: 16, color: AppColors.onAccent)
           : null,
     );
   }

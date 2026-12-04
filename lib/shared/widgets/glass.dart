@@ -9,22 +9,22 @@ class GlassBox extends StatelessWidget {
     required this.child,
     this.radius = 28,
     this.padding = EdgeInsets.zero,
-    this.tint = AppColors.glassTint,
+    this.tint,
     this.blur = 22,
     this.innerHighlight = false,
     this.borderColor,
-    this.highlightColor = AppColors.glassBorder,
+    this.highlightColor,
     this.highlightSpread = 0,
   });
 
   final Widget child;
   final double radius;
   final EdgeInsets padding;
-  final Color tint;
+  final Color? tint;
   final double blur;
   final bool innerHighlight;
   final Color? borderColor;
-  final Color highlightColor;
+  final Color? highlightColor;
   final double highlightSpread;
 
   Border? get _border {
@@ -41,12 +41,16 @@ class GlassBox extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: CustomPaint(
           foregroundPainter: innerHighlight
-              ? _InnerHighlightPainter(radius, highlightColor, highlightSpread)
+              ? _InnerHighlightPainter(
+                  radius,
+                  highlightColor ?? AppColors.glassBorder,
+                  highlightSpread,
+                )
               : null,
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              color: tint,
+              color: tint ?? AppColors.glassTint,
               borderRadius: BorderRadius.circular(radius),
               border: _border,
             ),

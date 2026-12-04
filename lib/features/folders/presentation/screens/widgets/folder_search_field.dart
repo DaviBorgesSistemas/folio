@@ -48,9 +48,9 @@ class _FolderSearchFieldState extends State<FolderSearchField> {
                   onChanged: widget.controller.setQuery,
                   keyboardType: TextInputType.text,
                   textInputAction: TextInputAction.search,
-                  style: const TextStyle(fontSize: 16, color: AppColors.text),
+                  style: TextStyle(fontSize: 16, color: AppColors.text),
                   cursorColor: AppColors.accent,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Buscar pasta',
                     hintStyle: TextStyle(color: AppColors.muted),
                     border: InputBorder.none,
@@ -60,7 +60,7 @@ class _FolderSearchFieldState extends State<FolderSearchField> {
               ),
               IconButton(
                 tooltip: 'Limpar busca',
-                icon: const Icon(Icons.close, color: AppColors.muted),
+                icon: Icon(Icons.close, color: AppColors.muted),
                 onPressed: _clearOrClose,
               ),
               const SizedBox(width: 4),

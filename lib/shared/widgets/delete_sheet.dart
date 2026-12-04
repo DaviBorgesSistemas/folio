@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/theme/app_colors.dart';
+import 'package:folio/features/settings/data/app_settings.dart';
 import 'package:folio/shared/widgets/glass.dart';
 
 enum DeleteChoice { trash, permanent }
 
 /// "Você realmente deseja excluir os arquivos?": lixeira ou para sempre.
-/// Devolve null se o usuário cancelar. Não usar dentro da própria lixeira.
+/// Com "Mover para a Lixeira" desligado nas definições, só oferece excluir
+/// para sempre. Devolve null se o usuário cancelar. Não usar dentro da
+/// própria lixeira.
 Future<DeleteChoice?> showDeleteSheet(BuildContext context) {
+  final useTrash = getIt<AppSettings>().moveToTrash.value;
   return showModalBottomSheet<DeleteChoice>(
     context: context,
     backgroundColor: Colors.transparent,
@@ -29,12 +34,13 @@ Future<DeleteChoice?> showDeleteSheet(BuildContext context) {
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
-          _SheetButton(
-            label: 'Mover para a Lixeira',
-            fill: AppColors.accent,
-            color: AppColors.onAccent,
-            onTap: () => Navigator.of(context).pop(DeleteChoice.trash),
-          ),
+          if (useTrash)
+            _SheetButton(
+              label: 'Mover para a Lixeira',
+              fill: AppColors.accent,
+              color: AppColors.onAccent,
+              onTap: () => Navigator.of(context).pop(DeleteChoice.trash),
+            ),
           _SheetButton(
             label: 'Excluir permanentemente',
             fill: const Color(0x1AFFFFFF),

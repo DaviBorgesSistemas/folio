@@ -19,7 +19,7 @@ class ScanHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Lendo seu celular',
           style: TextStyle(
             fontWeight: FontWeight.bold,
@@ -30,7 +30,7 @@ class ScanHeader extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           formatCount(state.found),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 64,
             fontWeight: FontWeight.w800,
             color: AppColors.text,
@@ -39,10 +39,7 @@ class ScanHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
-          _subtitle,
-          style: const TextStyle(fontSize: 16, color: AppColors.muted),
-        ),
+        Text(_subtitle, style: TextStyle(fontSize: 16, color: AppColors.muted)),
       ],
     );
   }
