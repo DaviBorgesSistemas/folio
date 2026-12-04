@@ -19,7 +19,7 @@ A nota geral é a média simples das 6 notas abaixo.
 
 ## O que precisa ser feito
 
-**22 de 37 débitos feitos, 4 parciais, 11 pendentes.** Os 4 críticos (OPS-001, DEBT-002, SEC-001, SEC-003) estão feitos. Itens concluídos saem desta lista; o detalhe de cada um está em `TECH_DEBT_REGISTER.md` e `ACTION_PLAN.md`.
+**22 de 37 débitos feitos, 5 parciais, 10 pendentes.** Os 4 críticos (OPS-001, DEBT-002, SEC-001, SEC-003) estão feitos. Itens concluídos saem desta lista; o detalhe de cada um está em `TECH_DEBT_REGISTER.md` e `ACTION_PLAN.md`.
 
 ### 1. Falta só você
 
@@ -37,6 +37,7 @@ DEBT-002, SEC-001, SEC-005, SEC-006, ARQ-006 e UX-001 (TalkBack). Antes de publi
 
 | ID | Tarefa | O que falta | Esforço |
 |---|---|---|---|
+| ARQ-002 | Injeção de dependências | Vault, PIN e Lixeira já aceitam injeção (5 testes de widget); falta o resto das telas | M |
 | ARQ-001 | Camadas | `domain`/`data`/`shared` já estão limpos; falta as telas usarem use cases em vez de `data` direto (junto com o ARQ-002) | M |
 | DEBT-006 | Favoritos | Sem `exists` por toque já feito; falta o id estável (exige MediaStore nativo e aparelho) | M |
 
@@ -46,7 +47,6 @@ DEBT-002, SEC-001, SEC-005, SEC-006, ARQ-006 e UX-001 (TalkBack). Antes de publi
 |---|---|---|
 | SEC-002 | Criptografar arquivos e índice do Cofre com chave no Keystore (a correção mais completa de segurança) | G |
 | SEC-004 | Reavaliar a permissão ampla e mover a Lixeira para armazenamento privado | M |
-| ARQ-002 | Injetar dependências por construtor em vez de `getIt` nas telas | M |
 | ARQ-003 | Migrar o tema para `ThemeExtension`/`Theme.of` e remover o rebuild forçado (origem do bug do fundo claro) | M |
 
 ### 5. Longo prazo (3 a 12 meses), pendentes

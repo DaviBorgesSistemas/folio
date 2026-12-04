@@ -13,6 +13,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Android: removidas as permissões `ACCESS_MEDIA_LOCATION` e `READ_MEDIA_VISUAL_USER_SELECTED`, que nada usava. SEC-009 (parcial).
 
 ### Corrigido
+- Tela de criar PIN estourava 116 px na vertical em celular de 360×800 depois do aviso de perda do Cofre ficar mais longo; o conteúdo agora rola quando falta espaço. Achado por teste de widget.
 - Miniaturas de foto em JPEG (qualidade 85) em vez de PNG, ~10x menores; formatos com transparência seguem em PNG. DEBT-007.
 - Definições: "Enviar registro de erros" compartilha o `folio.log` (só se o usuário escolher). OPS-003.
 - Acessibilidade: testes automáticos de alvo de toque (48 dp), rótulos e contraste 4,5:1 nos dois temas. UX-001.
@@ -31,6 +32,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Tema claro: quadrados de capa vazia e círculo do coração dos Favoritos com pouco contraste.
 
 ### Alterado
+- `VaultPinScreen`, `VaultScreen` e `TrashScreen` aceitam o repositório por construtor (o padrão continua sendo o `getIt`), e há 5 testes de widget do PIN. ARQ-002 (parcial).
 - Camadas: `SortBy`/`SortOption` foram para `folder_images/domain/entities` e as funções de tipo de mídia (`isVideoPath`…) para `core/utils/media_type.dart`, para `domain`, `data` e `shared` não dependerem de `presentation`. ARQ-001 (parcial).
 - Tema claro: fundo lavanda com brilhos violeta, rosa e verde-água, baseado na paleta do tema escuro.
 

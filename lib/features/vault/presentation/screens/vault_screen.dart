@@ -59,16 +59,19 @@ Future<void> openVault(
 }
 
 class VaultScreen extends StatefulWidget {
-  const VaultScreen({super.key, this.listener});
+  const VaultScreen({super.key, this.listener, this.vault});
 
   final LibraryListener? listener;
+
+  /// Para testes; por padrão usa o repositório registrado.
+  final VaultRepository? vault;
 
   @override
   State<VaultScreen> createState() => _VaultScreenState();
 }
 
 class _VaultScreenState extends State<VaultScreen> with WidgetsBindingObserver {
-  final _vault = getIt<VaultRepository>();
+  late final _vault = widget.vault ?? getIt<VaultRepository>();
   DateTime? _leftAt;
   List<TrashEntry>? _entries;
   Set<String>? _selected;

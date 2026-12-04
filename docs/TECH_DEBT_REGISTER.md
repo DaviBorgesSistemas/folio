@@ -26,7 +26,7 @@ Esforço: P (≤2 dias), M (≤2 semanas), G (>2 semanas). Detalhes e evidência
 | SEC-006 | Sem FLAG_SECURE / re-bloqueio | código/segurança | Média | P | Exposição em recentes/sessão aberta | ✅ Feito (conferir no aparelho) |
 | SEC-008 | Sem scanner de CVE/política de atualização | infra | Média | P | Vulnerabilidades de dependência não detectadas | ✅ Feito (scanner e Dependabot rodando no GitHub) |
 | ARQ-001 | Camadas violadas (UI→data, controller→widget, shared→feature) | arquitetura | Média | M | Acoplamento, mudanças caras | 🟡 Parcial (camadas inferiores limpas; telas ainda importam `data`) |
-| ARQ-002 | Service locator em 15 arquivos de UI | arquitetura | Média | M | Testes de widget inviáveis | ⬜ Pendente |
+| ARQ-002 | Service locator em 15 arquivos de UI | arquitetura | Média | M | Testes de widget inviáveis | 🟡 Parcial (PIN, Cofre e Lixeira injetáveis, com testes de widget; falta o resto das telas) |
 | ARQ-003 | Tema estático global + rebuild forçado | arquitetura | Média | M | Bugs de tema, custo de rebuild | ⬜ Pendente |
 | ARQ-006 | Sem sync com MediaStore fora do Cofre | arquitetura | Média | M | Outras galerias listam itens inexistentes | ✅ Feito (conferir no aparelho) |
 | DEBT-001 | 5 arquivos >500 linhas (máx. 834) | código | Média | G | Manutenção/risco de regressão | ⬜ Pendente |
@@ -54,14 +54,13 @@ Esforço: P (≤2 dias), M (≤2 semanas), G (>2 semanas). Detalhes e evidência
 
 ## 1.1 Débitos em aberto
 
-**Pendentes (11):**
+**Pendentes (10):**
 
 | ID | Débito | Severidade | Esforço | Por que ainda não |
 |----|--------|-----------|---------|-------------------|
 | SEC-002 | Cofre sem criptografia | Alta | G | Muda o formato dos arquivos; só com aparelho e backup |
 | ARQ-005 | Leitura via MediaStore persistida | Alta | G | Decisão arquitetural (ADR) antes |
 | SEC-004 | Permissão ampla e Lixeira pública | Média | M | Decisão de produto (loja) |
-| ARQ-002 | `getIt` nas telas | Média | M | Refatoração grande sem teste de widget |
 | ARQ-003 | Tema estático e rebuild forçado | Média | M | Idem |
 | DEBT-001 | 5 arquivos com mais de 500 linhas | Média | G | Depende de testes de widget |
 | PERF-001 | Varredura completa a cada abertura | Média | G | Depende do ARQ-005 |
@@ -70,7 +69,7 @@ Esforço: P (≤2 dias), M (≤2 semanas), G (>2 semanas). Detalhes e evidência
 | UX-003 | Retrato travado | Baixa | P | Decisão de produto |
 | UX-004 | Tokens de cor contornados | Baixa | M | Junto com o ARQ-003 |
 
-**Parciais (4):** SEC-009, ARQ-001, DEBT-006 e DOC-003, com o que falta na coluna Status acima.
+**Parciais (5):** SEC-009, ARQ-001, ARQ-002, DEBT-006 e DOC-003, com o que falta na coluna Status acima.
 
 **Feitos (22):** OPS-001, OPS-002, SEC-008, DEBT-007, OPS-003, UX-001, DEBT-002, SEC-001, SEC-003, SEC-005, SEC-006, SEC-007, ARQ-006, DEBT-003, DEBT-004, DEBT-005, DEBT-008, DEBT-009, UX-005, DOC-001, DOC-002, DOC-004 (SEC-003 com a ressalva da senha da keystore).
 

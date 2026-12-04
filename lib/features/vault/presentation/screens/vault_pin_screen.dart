@@ -12,16 +12,19 @@ enum VaultPinMode { create, unlock }
 /// Teclado numérico do Cofre. Devolve `true` quando o PIN foi criado
 /// ([VaultPinMode.create]) ou o acesso liberado por PIN ou digital.
 class VaultPinScreen extends StatefulWidget {
-  const VaultPinScreen({super.key, required this.mode});
+  const VaultPinScreen({super.key, required this.mode, this.vault});
 
   final VaultPinMode mode;
+
+  /// Para testes; por padrão usa o repositório registrado.
+  final VaultRepository? vault;
 
   @override
   State<VaultPinScreen> createState() => _VaultPinScreenState();
 }
 
 class _VaultPinScreenState extends State<VaultPinScreen> {
-  final _vault = getIt<VaultRepository>();
+  late final _vault = widget.vault ?? getIt<VaultRepository>();
   final _auth = LocalAuthentication();
   var _pin = '';
   var _length = minPinLength;
@@ -167,140 +170,157 @@ class _VaultPinScreenState extends State<VaultPinScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            children: [
-              SizedBox(
-                height: 64,
-                child: Row(
+        // Rola se a tela for baixa (aviso longo + seletor de tamanho do PIN).
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
                   children: [
-                    const Text(
-                      'Cofre',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Container(
-                      width: 8,
-                      height: 8,
-                      margin: const EdgeInsets.only(top: 10),
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        shape: BoxShape.circle,
+                    SizedBox(
+                      height: 64,
+                      child: Row(
+                        children: [
+                          const Text(
+                            'Cofre',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Container(
+                            width: 8,
+                            height: 8,
+                            margin: const EdgeInsets.only(top: 10),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(false),
+                            child: Text(
+                              'Fechar',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: AppColors.text,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const Spacer(),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      child: Text(
-                        'Fechar',
-                        style: TextStyle(fontSize: 16, color: AppColors.text),
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: AppColors.secContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        _isCreate ? Icons.lock_outline : Icons.fingerprint,
+                        size: 48,
+                        color: AppColors.onSecContainer,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: AppColors.secContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  _isCreate ? Icons.lock_outline : Icons.fingerprint,
-                  size: 48,
-                  color: AppColors.onSecContainer,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                _title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              if (_isCreate)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                  child: Text(
-                    'Atenção: o PIN não pode ser recuperado e desinstalar o '
-                    'app apaga para sempre os arquivos do Cofre. Faça cópia '
-                    'do que for importante.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.35,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.text,
+                    const SizedBox(height: 20),
+                    Text(
+                      _title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 40,
-                child: _canPickLength
-                    ? SegmentedButton<int>(
-                        showSelectedIcon: false,
-                        segments: [
-                          for (final n in pinLengthOptions)
-                            ButtonSegment(value: n, label: Text('$n dígitos')),
-                        ],
-                        selected: {_length},
-                        onSelectionChanged: (s) =>
-                            setState(() => _length = s.first),
-                      )
-                    : null,
-              ),
-              const SizedBox(height: 12),
-              Semantics(
-                label: 'PIN: ${_pin.length} de $_length dígitos',
-                excludeSemantics: true,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: _length > 6 ? 14 : 24,
-                  children: [
-                    for (var i = 0; i < _length; i++)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 120),
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i < _pin.length
-                              ? AppColors.accent
-                              : AppColors.dotIdle,
+                    if (_isCreate)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                        child: Text(
+                          'Atenção: o PIN não pode ser recuperado e desinstalar o '
+                          'app apaga para sempre os arquivos do Cofre. Faça cópia '
+                          'do que for importante.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.35,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.text,
+                          ),
                         ),
                       ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 40,
+                      child: _canPickLength
+                          ? SegmentedButton<int>(
+                              showSelectedIcon: false,
+                              segments: [
+                                for (final n in pinLengthOptions)
+                                  ButtonSegment(
+                                    value: n,
+                                    label: Text('$n dígitos'),
+                                  ),
+                              ],
+                              selected: {_length},
+                              onSelectionChanged: (s) =>
+                                  setState(() => _length = s.first),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    Semantics(
+                      label: 'PIN: ${_pin.length} de $_length dígitos',
+                      excludeSemantics: true,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: _length > 6 ? 14 : 24,
+                        children: [
+                          for (var i = 0; i < _length; i++)
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 120),
+                              width: 18,
+                              height: 18,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: i < _pin.length
+                                    ? AppColors.accent
+                                    : AppColors.dotIdle,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 36,
+                      child: Center(
+                        child: Text(
+                          _isLocked
+                              ? 'Muitas tentativas. Tente de novo em ${_waitText(_lock)}'
+                              : _error ?? '',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.danger,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    _Keypad(
+                      onDigit: _digit,
+                      onBackspace: _backspace,
+                      onBiometrics: _hasBiometrics ? _authenticate : null,
+                    ),
+                    const SizedBox(height: 16),
                   ],
                 ),
               ),
-              SizedBox(
-                height: 36,
-                child: Center(
-                  child: Text(
-                    _isLocked
-                        ? 'Muitas tentativas. Tente de novo em ${_waitText(_lock)}'
-                        : _error ?? '',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, color: AppColors.danger),
-                  ),
-                ),
-              ),
-              const Spacer(),
-              _Keypad(
-                onDigit: _digit,
-                onBackspace: _backspace,
-                onBiometrics: _hasBiometrics ? _authenticate : null,
-              ),
-              const SizedBox(height: 16),
-            ],
+            ),
           ),
         ),
       ),

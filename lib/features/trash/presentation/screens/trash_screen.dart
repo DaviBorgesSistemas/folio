@@ -13,10 +13,13 @@ import 'package:folio/shared/widgets/glass.dart';
 import 'package:folio/shared/widgets/select_circle.dart';
 
 class TrashScreen extends StatefulWidget {
-  const TrashScreen({super.key, this.listener});
+  const TrashScreen({super.key, this.listener, this.trash});
 
   /// Avisa a tela anterior que a biblioteca mudou (restauração).
   final LibraryListener? listener;
+
+  /// Para testes; por padrão usa o repositório registrado.
+  final TrashRepository? trash;
 
   @override
   State<TrashScreen> createState() => _TrashScreenState();
@@ -25,7 +28,7 @@ class TrashScreen extends StatefulWidget {
 enum _TrashAction { select, restoreAll, empty }
 
 class _TrashScreenState extends State<TrashScreen> {
-  final _trash = getIt<TrashRepository>();
+  late final _trash = widget.trash ?? getIt<TrashRepository>();
   List<TrashEntry>? _entries;
   Set<String>? _selected;
 

@@ -8,7 +8,7 @@
 
 Esforço: P (≤2 dias), M (≤2 semanas), G (>2 semanas). Severidade e impacto de cada ID estão em `TECH_DEBT_REGISTER.md`. Itens concluídos saem desta lista (histórico em `CHANGELOG.md`). Notas em `PONTUACAO_E_PENDENCIAS.md`.
 
-**Situação:** 22 de 37 débitos feitos, 4 parciais, 11 pendentes. Os 4 críticos (OPS-001, DEBT-002, SEC-001, SEC-003) estão feitos.
+**Situação:** 22 de 37 débitos feitos, 5 parciais, 10 pendentes. Os 4 críticos (OPS-001, DEBT-002, SEC-001, SEC-003) estão feitos.
 
 ## 1. Falta só você (decisão ou ação sua)
 
@@ -35,6 +35,7 @@ Já implementados e testados no computador, mas nunca vistos rodando. **Atençã
 
 | ID | Tarefa | Já feito | O que falta | Esforço |
 |----|--------|----------|-------------|---------|
+| ARQ-002 | Injetar dependências nas telas | `VaultPinScreen`, `VaultScreen` e `TrashScreen` aceitam o repositório por construtor (padrão: `getIt`); 5 testes de widget do PIN | As demais telas (pastas, imagens, visualizador, splash, configurações) ainda usam `getIt` direto | M |
 | ARQ-001 | Remover violações de camada | `domain`, `data` e `shared` não importam mais `presentation` (`SortOption` em `domain`, `isVideoPath` em `core/utils/media_type.dart`) | As telas ainda importam `data` direto: criar use cases (junto com o ARQ-002) | M |
 | DEBT-006 | Favoritos por id estável | Marcar/desmarcar sem `exists` por toque | Id estável: o favorito se perde se outro app mover o arquivo. Exige consulta nativa ao MediaStore e aparelho | M |
 
@@ -44,7 +45,6 @@ Já implementados e testados no computador, mas nunca vistos rodando. **Atençã
 |----|--------|-------------|---------|---------|------------|
 | SEC-002 | Criptografar arquivos e índice do Cofre com chave no Keystore | Segurança + Android | G | Alto | Maior ganho de segurança que resta. Muda o formato guardado: só com aparelho e backup |
 | SEC-004 | Reavaliar a permissão ampla e mover a Lixeira para armazenamento privado | Android | M | Médio | Decisão de produto (loja) |
-| ARQ-002 | Injetar dependências por construtor em vez de `getIt` nas telas | Flutter | M | Médio | Junto com o ARQ-001 |
 | ARQ-003 | Tema por `ThemeExtension`/`Theme.of`, sem rebuild forçado | Flutter | M | Médio | Resolve também o UX-004 |
 
 ## 5. Longo prazo (3–12 meses), pendentes
