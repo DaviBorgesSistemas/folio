@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:folio/shared/media/media_image.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
+import 'package:folio/features/folder_images/data/image_file_operations.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/shared/widgets/glass.dart';
 
@@ -276,10 +277,16 @@ class _NameDialogState extends State<_NameDialog> {
     super.dispose();
   }
 
+  String? _error;
+
   void _submit() {
     final text = _controller.text.trim();
-    if (text.isEmpty || text.contains(RegExp(r'[\\/]'))) return;
-    Navigator.of(context).pop('$text${widget.ext}');
+    final full = '$text${widget.ext}';
+    if (!isValidFileName(text) || !isValidFileName(full)) {
+      setState(() => _error = 'Nome inválido: não use / \\ nem deixe vazio');
+      return;
+    }
+    Navigator.of(context).pop(full);
   }
 
   @override
@@ -326,7 +333,11 @@ class _NameDialogState extends State<_NameDialog> {
                 autofocus: true,
                 cursorColor: AppColors.accent,
                 onSubmitted: (_) => _submit(),
+                onChanged: (_) {
+                  if (_error != null) setState(() => _error = null);
+                },
                 decoration: InputDecoration(
+                  errorText: _error,
                   suffixText: widget.ext,
                   hintText: widget.hint,
                   filled: true,

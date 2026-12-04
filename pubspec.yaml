@@ -1,5 +1,5 @@
 name: folio
-description: "A new Flutter project."
+description: "Galeria e gerenciador local de fotos e vídeos para Android, com Lixeira e Cofre."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -11,12 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
   photo_manager: ^3.12.0
-  photo_manager_image_provider: ^2.2.0
   get_it: ^8.0.3
   shared_preferences: ^2.5.5
-  pro_image_editor: ^12.0.0
   share_plus: ^12.0.2
   flutter_svg: ^2.3.0
   permission_handler: ^12.0.3
@@ -25,7 +22,6 @@ dependencies:
   printing: ^5.14.3
   pdf: ^3.12.0
   open_filex: ^5.0.0
-  image: 4.8.0
   local_auth: ^3.0.1
   crypto: ^3.0.8
   path_provider: ^2.1.5
@@ -34,7 +30,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.7
 

@@ -1,0 +1,29 @@
+name: Segurança (CVE)
+
+# Confere o pubspec.lock contra o banco de vulnerabilidades OSV (osv.dev).
+# O Dependabot (.github/dependabot.yml) abre PRs de atualização; este fluxo
+# avisa quando uma dependência já instalada tem CVE conhecida.
+on:
+  pull_request:
+    paths:
+      - pubspec.lock
+      - pubspec.yaml
+      - android/**/*.gradle*
+  push:
+    branches: [master]
+  schedule:
+    # Toda segunda-feira, 09:00 UTC: pega CVEs publicadas depois do último push.
+    - cron: '0 9 * * 1'
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  osv-scan:
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    with:
+      scan-args: |-
+        --lockfile=pubspec.lock
+        ./

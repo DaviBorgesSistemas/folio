@@ -320,10 +320,12 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
     });
     widget.onChanged?.call(const [], [saved]);
     if (_pages.hasClients) {
-      _pages.animateToPage(
-        _index + 1,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
+      unawaited(
+        _pages.animateToPage(
+          _index + 1,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        ),
       );
     }
     showFolioSnackBar(context, 'Edição salva como nova imagem');

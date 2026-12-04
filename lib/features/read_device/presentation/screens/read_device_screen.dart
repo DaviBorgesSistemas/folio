@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/navigation/fade_route.dart';
@@ -46,7 +48,9 @@ class _ReadDeviceScreenState extends State<ReadDeviceScreen> {
   Future<void> _openFolders() async {
     await getIt<OnboardingRepository>().complete();
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(FadeRoute(const FoldersScreen()));
+    unawaited(
+      Navigator.of(context).pushReplacement(FadeRoute(const FoldersScreen())),
+    );
   }
 
   @override

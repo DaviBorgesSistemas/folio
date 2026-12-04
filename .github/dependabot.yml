@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Dependências do Flutter/Dart (pubspec.yaml).
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Gradle do projeto Android.
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+
+  # Versões das ações usadas no CI.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

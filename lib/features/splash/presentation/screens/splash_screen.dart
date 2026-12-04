@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/extensions/context_ext.dart';
@@ -47,7 +49,7 @@ class _SplashScreenState extends State<SplashScreen>
     final Widget next = onboardingCompleted
         ? const FoldersScreen()
         : const WelcomeScreen();
-    Navigator.of(context).pushReplacement(FadeRoute(next));
+    unawaited(Navigator.of(context).pushReplacement(FadeRoute(next)));
   }
 
   @override

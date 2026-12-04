@@ -19,8 +19,9 @@ Widget _fadeAndSlideIn(Animation<double> animation, Widget child) {
 }
 
 class FadeRoute<T> extends PageRouteBuilder<T> {
-  FadeRoute(Widget page)
+  FadeRoute(Widget page, {String? name})
     : super(
+        settings: RouteSettings(name: name),
         transitionDuration: _transitionDuration,
         reverseTransitionDuration: _transitionDuration,
         pageBuilder: (_, _, _) => page,

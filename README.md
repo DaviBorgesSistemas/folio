@@ -1,16 +1,88 @@
-# folio
+# Folio
 
-A new Flutter project.
+Galeria e gerenciador de fotos e vídeos **local** para Android, feito em Flutter. Tudo fica no aparelho: o app não usa rede nem rastreadores.
 
-## Getting Started
+## O que o app faz
 
-This project is a starting point for a Flutter application.
+- Lista as pastas de mídia do aparelho, com capas em mosaico, busca e ordenação.
+- Visualizador com zoom, slideshow e reprodução de vídeo.
+- Editor de imagem: cortar, filtros, ajustes, desenho e texto (a foto original nunca é alterada).
+- Colagem, favoritos, mover, copiar, renomear, compartilhar, exportar para PDF e imprimir.
+- **Lixeira** própria, com restauração.
+- **Cofre** protegido por PIN e biometria.
+- Tema claro, escuro ou seguindo o sistema.
 
-A few resources to get you started if this is your first Flutter project:
+## Requisitos
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- Flutter com Dart `^3.9.2` (`flutter --version` para conferir).
+- Android SDK e um aparelho ou emulador Android. O repositório não tem projeto iOS.
+- Opcional: [`rps`](https://pub.dev/packages/rps) para usar os atalhos de `rps.yaml` (`dart pub global activate rps`).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Como rodar
+
+```bash
+flutter pub get
+flutter run
+```
+
+Atalhos definidos em [rps.yaml](rps.yaml):
+
+| Comando | O que faz |
+|---|---|
+| `rps get` | Baixa as dependências |
+| `rps run` / `rps run:release` | Roda o app (debug / release) |
+| `rps test` | Roda os testes |
+| `rps analyze` | Análise estática (`flutter analyze`) |
+| `rps format` | Formata o código |
+| `rps clean` / `rps reset` | Limpa o build / limpa e reinstala dependências |
+| `rps icons` | Gera os ícones a partir de `flutter_launcher_icons.yaml` |
+| `rps splash` | Gera a splash nativa a partir de `flutter_native_splash.yaml` |
+
+## Estrutura
+
+```
+lib/
+├─ core/        tema, DI (get_it), navegação, utilitários
+├─ shared/      widgets e mídia usados por várias features
+└─ features/    uma pasta por funcionalidade
+   ├─ folders, folder_images, viewer, editor
+   ├─ favorites, trash, vault
+   ├─ read_device (varredura do aparelho), permission
+   └─ onboarding, welcome, splash, settings
+```
+
+Cada feature segue, quando faz sentido, `data/` (implementações), `domain/` (interfaces e casos de uso) e `presentation/` (telas e widgets). Detalhes e diagrama em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
+## Permissões Android
+
+O app lê mídia (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`) e também usa `MANAGE_EXTERNAL_STORAGE` para varrer pastas e mover arquivos. A Google restringe essa última permissão na Play Store. O motivo e a alternativa estão em [docs/adr/0002-varredura-por-sistema-de-arquivos.md](docs/adr/0002-varredura-por-sistema-de-arquivos.md).
+
+## Documentação
+
+| Arquivo | Conteúdo |
+|---|---|
+| [docs/ARQUITETURA.md](docs/ARQUITETURA.md) | Camadas, fluxo de dados, armazenamento, tema |
+| [docs/adr/](docs/adr/README.md) | Decisões de arquitetura registradas |
+| [docs/ASSINATURA_RELEASE.md](docs/ASSINATURA_RELEASE.md) | Como assinar o release com chave própria |
+| [docs/POLITICA_DE_PRIVACIDADE.md](docs/POLITICA_DE_PRIVACIDADE.md) | Política de privacidade (rascunho) |
+| [docs/LICENCAS_DEPENDENCIAS.md](docs/LICENCAS_DEPENDENCIAS.md) | Licenças das dependências |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir, commits e onde registrar mudanças |
+| [docs/PONTUACAO_E_PENDENCIAS.md](docs/PONTUACAO_E_PENDENCIAS.md) | Nota por área e o que falta fazer |
+| [docs/ARCHITECTURAL_REVIEW.md](docs/ARCHITECTURAL_REVIEW.md) | Revisão arquitetural completa (2026-12-04) |
+| [docs/stitch_folio_mobile_design_system/folio_design_system.md](docs/stitch_folio_mobile_design_system/folio_design_system.md) | Sistema de design |
+| [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
+
+## Contribuindo
+
+- Rode `flutter analyze` antes de commitar.
+- Mensagens de commit no formato `tipo(escopo): descrição`, por exemplo `feat(viewer): ...`, `fix(trash): ...`, `docs: ...`.
+- Decisões que mudam a arquitetura entram como um novo ADR em `docs/adr/`.
+- Mudanças visíveis ao usuário entram no [CHANGELOG.md](CHANGELOG.md).
+
+## Estado atual
+
+Versão `1.0.0+1`, ainda sem publicação. Os pontos em aberto (testes, PIN do Cofre, assinatura de release, entre outros) estão em [docs/PONTUACAO_E_PENDENCIAS.md](docs/PONTUACAO_E_PENDENCIAS.md).
+
+## Licença
+
+Ainda não definida. Sem uma licença, o código fica com todos os direitos reservados ao autor.

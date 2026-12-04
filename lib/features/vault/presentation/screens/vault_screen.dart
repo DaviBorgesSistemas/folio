@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio/core/platform/secure_screen.dart';
 import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/core/theme/app_colors.dart';
@@ -15,6 +16,12 @@ import 'package:folio/shared/media/media_image.dart';
 import 'package:folio/shared/widgets/folio_snackbar.dart';
 import 'package:folio/shared/widgets/glass.dart';
 import 'package:folio/shared/widgets/select_circle.dart';
+
+/// Nome das rotas do Cofre: usado para fechá-las todas ao re-bloquear.
+const vaultRouteName = 'vault';
+
+/// Tempo fora do app a partir do qual o Cofre se fecha sozinho.
+const vaultRelockAfter = Duration(seconds: 10);
 
 /// Garante que existe um PIN (pede para criar na primeira vez).
 /// Devolve `false` se o usuário desistiu.
@@ -45,7 +52,9 @@ Future<void> openVault(
     ),
   );
   if (granted != true || !context.mounted) return;
-  await Navigator.of(context).push(FadeRoute(VaultScreen(listener: listener)));
+  await Navigator.of(
+    context,
+  ).push(FadeRoute(VaultScreen(listener: listener), name: vaultRouteName));
 }
 
 class VaultScreen extends StatefulWidget {
@@ -57,8 +66,9 @@ class VaultScreen extends StatefulWidget {
   State<VaultScreen> createState() => _VaultScreenState();
 }
 
-class _VaultScreenState extends State<VaultScreen> {
+class _VaultScreenState extends State<VaultScreen> with WidgetsBindingObserver {
   final _vault = getIt<VaultRepository>();
+  DateTime? _leftAt;
   List<TrashEntry>? _entries;
   Set<String>? _selected;
 
@@ -67,7 +77,39 @@ class _VaultScreenState extends State<VaultScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    SecureScreen.set(true);
     _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    SecureScreen.set(false);
+    // Miniaturas decodificadas do Cofre não podem sobrar na memória.
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    super.dispose();
+  }
+
+  /// Saiu do app por mais que [vaultRelockAfter]: fecha o Cofre e exige o PIN
+  /// de novo.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _leftAt = DateTime.now();
+    } else if (state == AppLifecycleState.resumed) {
+      final left = _leftAt;
+      _leftAt = null;
+      if (left != null &&
+          DateTime.now().difference(left) >= vaultRelockAfter &&
+          mounted) {
+        Navigator.of(
+          context,
+        ).popUntil((r) => r.settings.name != vaultRouteName);
+      }
+    }
   }
 
   Future<void> _load() async {
@@ -103,9 +145,12 @@ class _VaultScreenState extends State<VaultScreen> {
   }
 
   void _open(List<TrashEntry> entries, int index) {
-    Navigator.of(
-      context,
-    ).push(FadeRoute(_VaultViewer(entries: entries, initialIndex: index)));
+    Navigator.of(context).push(
+      FadeRoute(
+        _VaultViewer(entries: entries, initialIndex: index),
+        name: vaultRouteName,
+      ),
+    );
   }
 
   @override
@@ -214,6 +259,7 @@ class _VaultScreenState extends State<VaultScreen> {
                                   image: mediaImage(
                                     entry.trashPath,
                                     cacheWidth: 360,
+                                    persist: false,
                                   ),
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, _, _) =>

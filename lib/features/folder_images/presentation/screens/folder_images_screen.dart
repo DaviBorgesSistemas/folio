@@ -329,6 +329,10 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
       initial: _row.name,
     );
     if (newName == null || newName == _row.name || !mounted) return;
+    if (!isValidFileName(newName)) {
+      _showMessage('Nome inválido');
+      return;
+    }
     final parent = _row.path.substring(0, _row.path.lastIndexOf('/'));
     final target = '$parent/$newName';
     if (Directory(target).existsSync()) {

@@ -1,0 +1,7 @@
+# Copie para android/key.properties (arquivo ignorado pelo git) e preencha.
+# Nunca envie a keystore nem as senhas para o repositório.
+storePassword=SENHA_DA_KEYSTORE
+keyPassword=SENHA_DA_CHAVE
+keyAlias=folio
+# Caminho completo da keystore, de preferência FORA da pasta do projeto.
+storeFile=C:/Users/SEU_USUARIO/chaves/folio-release.jks

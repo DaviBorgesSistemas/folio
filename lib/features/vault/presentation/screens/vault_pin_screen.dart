@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/theme/app_colors.dart';
@@ -5,8 +7,6 @@ import 'package:folio/features/vault/domain/repositories/vault_repository.dart';
 import 'package:local_auth/local_auth.dart';
 
 enum VaultPinMode { create, unlock }
-
-const _pinLength = 4;
 
 /// Teclado numérico do Cofre. Devolve `true` quando o PIN foi criado
 /// ([VaultPinMode.create]) ou o acesso liberado por PIN ou digital.
@@ -23,16 +23,64 @@ class _VaultPinScreenState extends State<VaultPinScreen> {
   final _vault = getIt<VaultRepository>();
   final _auth = LocalAuthentication();
   var _pin = '';
+  var _length = minPinLength;
   String? _firstPin;
   String? _error;
   var _hasBiometrics = false;
+  Duration _lock = Duration.zero;
+  Timer? _lockTimer;
 
   bool get _isCreate => widget.mode == VaultPinMode.create;
 
   @override
   void initState() {
     super.initState();
-    if (!_isCreate) _initBiometrics();
+    if (!_isCreate) {
+      _initBiometrics();
+      _vault.pinLength().then((n) {
+        if (mounted) setState(() => _length = n);
+      });
+      _vault.lockRemaining().then(_startLock);
+    }
+  }
+
+  @override
+  void dispose() {
+    _lockTimer?.cancel();
+    super.dispose();
+  }
+
+  /// O tamanho só muda antes de digitar o primeiro PIN.
+  bool get _canPickLength => _isCreate && _firstPin == null && _pin.isEmpty;
+
+  bool get _isLocked => _lock > Duration.zero;
+
+  /// Mostra a espera e a faz diminuir a cada segundo até liberar o teclado.
+  void _startLock(Duration remaining) {
+    _lockTimer?.cancel();
+    if (!mounted || remaining <= Duration.zero) return;
+    setState(() {
+      _pin = '';
+      _lock = remaining;
+      _error = null;
+    });
+    _lockTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      final next = _lock - const Duration(seconds: 1);
+      if (!mounted || next <= Duration.zero) {
+        timer.cancel();
+        if (mounted) setState(() => _lock = Duration.zero);
+        return;
+      }
+      setState(() => _lock = next);
+    });
+  }
+
+  static String _waitText(Duration wait) {
+    final total = wait.inSeconds;
+    if (total < 60) return '$total s';
+    final minutes = total ~/ 60;
+    final seconds = total % 60;
+    return '$minutes min ${seconds.toString().padLeft(2, '0')} s';
   }
 
   Future<void> _initBiometrics() async {
@@ -60,16 +108,18 @@ class _VaultPinScreenState extends State<VaultPinScreen> {
 
   String get _title {
     if (!_isCreate) return 'Utilize PIN ou impressão digital';
-    return _firstPin == null ? 'Crie um PIN de 4 dígitos' : 'Confirme o PIN';
+    return _firstPin == null
+        ? 'Crie um PIN de $_length dígitos'
+        : 'Confirme o PIN';
   }
 
   void _digit(String digit) {
-    if (_pin.length >= _pinLength) return;
+    if (_isLocked || _pin.length >= _length) return;
     setState(() {
       _pin += digit;
       _error = null;
     });
-    if (_pin.length == _pinLength) _complete();
+    if (_pin.length == _length) _complete();
   }
 
   void _backspace() {
@@ -98,13 +148,15 @@ class _VaultPinScreenState extends State<VaultPinScreen> {
       }
       return;
     }
-    if (await _vault.verifyPin(pin)) {
+    final check = await _vault.verifyPin(pin);
+    if (check.isOk) {
       if (mounted) Navigator.of(context).pop(true);
     } else if (mounted) {
       setState(() {
         _pin = '';
         _error = 'PIN incorreto';
       });
+      _startLock(check.lockRemaining);
     }
   }
 
@@ -180,12 +232,28 @@ class _VaultPinScreenState extends State<VaultPinScreen> {
                     style: TextStyle(fontSize: 13, color: AppColors.muted),
                   ),
                 ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 40,
+                child: _canPickLength
+                    ? SegmentedButton<int>(
+                        showSelectedIcon: false,
+                        segments: [
+                          for (final n in pinLengthOptions)
+                            ButtonSegment(value: n, label: Text('$n dígitos')),
+                        ],
+                        selected: {_length},
+                        onSelectionChanged: (s) =>
+                            setState(() => _length = s.first),
+                      )
+                    : null,
+              ),
+              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 24,
+                spacing: _length > 6 ? 14 : 24,
                 children: [
-                  for (var i = 0; i < _pinLength; i++)
+                  for (var i = 0; i < _length; i++)
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 120),
                       width: 18,
@@ -203,7 +271,10 @@ class _VaultPinScreenState extends State<VaultPinScreen> {
                 height: 36,
                 child: Center(
                   child: Text(
-                    _error ?? '',
+                    _isLocked
+                        ? 'Muitas tentativas. Tente de novo em ${_waitText(_lock)}'
+                        : _error ?? '',
+                    textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, color: AppColors.danger),
                   ),
                 ),

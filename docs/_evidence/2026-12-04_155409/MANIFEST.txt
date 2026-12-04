@@ -1,0 +1,2 @@
+[OK] flutter pub outdated -> pub-outdated.json (exit code 0)
+[PULADO] Nenhum relatório de cobertura pré-existente encontrado (a suíte de testes não é executada automaticamente por este script)

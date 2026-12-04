@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:folio/shared/widgets/shimmer_box.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/features/vault/presentation/screens/vault_screen.dart';
@@ -114,7 +116,7 @@ class _AllFilesScreenState extends State<AllFilesScreen> {
       for (final image in _all ?? const <FolderImage>[])
         if (term.isEmpty || image.name.toLowerCase().contains(term)) image,
     ];
-    int Function(FolderImage, FolderImage) compare = switch (_sort.by) {
+    final int Function(FolderImage, FolderImage) compare = switch (_sort.by) {
       SortBy.created => (a, b) => a.created.compareTo(b.created),
       SortBy.name => (a, b) => a.name.toLowerCase().compareTo(
         b.name.toLowerCase(),
@@ -133,7 +135,7 @@ class _AllFilesScreenState extends State<AllFilesScreen> {
     await Navigator.of(
       context,
     ).push(FadeRoute(TrashScreen(listener: _listener)));
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _openMenu() async {
@@ -160,7 +162,7 @@ class _AllFilesScreenState extends State<AllFilesScreen> {
         await _openTrash();
       case FoldersMenuAction.vault:
         await openVault(context, listener: _listener);
-        _load();
+        unawaited(_load());
       case FoldersMenuAction.monthly:
         setState(() => _monthly = !_monthly);
       case FoldersMenuAction.select:

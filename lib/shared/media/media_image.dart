@@ -6,12 +6,71 @@ import 'package:folio/features/read_device/data/datasources/device_scanner.dart'
 import 'package:video_thumbnail/video_thumbnail.dart';
 
 /// Miniatura de foto (o próprio arquivo) ou de vídeo (quadro extraído).
-ImageProvider mediaImage(String path, {int? cacheWidth}) {
+///
+/// Com [persist] falso (arquivos sensíveis, como o Cofre) nada é gravado em
+/// disco: a foto é decodificada reduzida só em memória.
+ImageProvider mediaImage(String path, {int? cacheWidth, bool persist = true}) {
   if (isVideoPath(path)) {
     return ResizeImage.resizeIfNeeded(cacheWidth, null, _VideoThumbnail(path));
   }
   if (cacheWidth == null) return FileImage(File(path));
+  if (!persist) return ResizeImage(FileImage(File(path)), width: cacheWidth);
   return _DiskThumbnail(path, _bucket(cacheWidth));
+}
+
+/// Apaga do disco as miniaturas dessas fotos (ex.: ao movê-las para o Cofre)
+/// e esvazia o cache de imagens decodificadas em memória.
+Future<void> purgeThumbnails(Iterable<String> paths) async {
+  PaintingBinding.instance.imageCache
+    ..clear()
+    ..clearLiveImages();
+  if (!await _thumbDir.exists()) return;
+  final prefixes = {for (final path in paths) '${_hash(path)}_'};
+  await for (final entity in _thumbDir.list()) {
+    final name = entity.uri.pathSegments.last;
+    if (prefixes.any(name.startsWith)) {
+      try {
+        await entity.delete();
+      } catch (_) {}
+    }
+  }
+}
+
+/// Limite do cache de miniaturas em disco.
+const thumbnailCacheLimitBytes = 200 * 1024 * 1024;
+
+/// Mantém o cache de miniaturas abaixo de [maxBytes]: apaga as mais antigas
+/// (por data de gravação) até caber em 80% do limite.
+/// Miniaturas de fotos alteradas ficam órfãs (o nome inclui data e tamanho) e
+/// saem por aqui também. [dir] existe só para teste.
+Future<void> trimThumbnailCache({
+  int maxBytes = thumbnailCacheLimitBytes,
+  Directory? dir,
+}) async {
+  final folder = dir ?? _thumbDir;
+  try {
+    if (!await folder.exists()) return;
+    final files = <(File, FileStat)>[];
+    var total = 0;
+    await for (final entity in folder.list()) {
+      if (entity is! File) continue;
+      final stat = await entity.stat();
+      files.add((entity, stat));
+      total += stat.size;
+    }
+    if (total <= maxBytes) return;
+    files.sort((x, y) => x.$2.modified.compareTo(y.$2.modified));
+    final target = (maxBytes * 0.8).round();
+    for (final (file, stat) in files) {
+      if (total <= target) break;
+      try {
+        await file.delete();
+        total -= stat.size;
+      } catch (_) {}
+    }
+  } catch (_) {
+    // Cache é só otimização.
+  }
 }
 
 // Larguras fixas: evita uma miniatura em disco para cada tamanho de coluna.
@@ -23,6 +82,16 @@ int _bucket(int width) {
 }
 
 final _thumbDir = Directory('${Directory.systemTemp.path}/folio_thumbs');
+
+/// FNV-1a de 64 bits: estável entre execuções (String.hashCode não é).
+/// O nome da miniatura começa pelo hash do caminho, para poder apagá-las.
+String _hash(String text) {
+  var h = 0xcbf29ce484222325;
+  for (final unit in text.codeUnits) {
+    h = (h ^ unit) * 0x100000001b3;
+  }
+  return h.toUnsigned(64).toRadixString(16);
+}
 
 /// Miniatura de foto com cache em disco: na primeira vez decodifica o
 /// original reduzido e grava um PNG pequeno; depois lê só o PNG.
@@ -59,7 +128,9 @@ class _DiskThumbnail extends ImageProvider<_DiskThumbnail> {
     _DiskThumbnail key,
     ImageDecoderCallback decode,
   ) async {
-    final cached = File('${_thumbDir.path}/${_hash(key)}.png');
+    final cached = File(
+      '${_thumbDir.path}/${_hash(key.path)}_${_hash('${key.stamp}|${key.width}')}.png',
+    );
     try {
       if (await cached.exists()) {
         final bytes = await cached.readAsBytes();
@@ -92,15 +163,6 @@ class _DiskThumbnail extends ImageProvider<_DiskThumbnail> {
       // Cache é só otimização; falhar aqui não pode quebrar a tela.
     }
     return decode(await ui.ImmutableBuffer.fromUint8List(bytes));
-  }
-
-  /// FNV-1a de 64 bits: estável entre execuções (String.hashCode não é).
-  static String _hash(_DiskThumbnail key) {
-    var h = 0xcbf29ce484222325;
-    for (final unit in '${key.path}|${key.stamp}|${key.width}'.codeUnits) {
-      h = (h ^ unit) * 0x100000001b3;
-    }
-    return h.toUnsigned(64).toRadixString(16);
   }
 
   @override

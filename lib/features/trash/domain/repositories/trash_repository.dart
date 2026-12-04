@@ -1,3 +1,5 @@
+/// Um arquivo na lixeira (ou no cofre): onde está agora, de onde veio e quando
+/// foi movido.
 class TrashEntry {
   const TrashEntry({
     required this.trashPath,
@@ -15,6 +17,7 @@ class TrashEntry {
   }
 }
 
+/// Lixeira própria do app. Ver `docs/adr/0003-lixeira-propria.md`.
 abstract class TrashRepository {
   /// Move os arquivos para a lixeira e devolve o que foi movido.
   Future<List<TrashEntry>> moveToTrash(List<String> paths);
