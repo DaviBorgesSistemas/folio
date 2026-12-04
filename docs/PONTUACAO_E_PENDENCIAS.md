@@ -63,20 +63,9 @@ DEBT-002, SEC-001, SEC-005, SEC-006, ARQ-006 e UX-001 (TalkBack). Antes de publi
 
 ## O essencial
 
-Para uso pessoal, o que mais pesa é o **DEBT-002** (risco de perder o acesso às fotos), os **testes** e o **PIN**. Assinatura, política de privacidade e permissões só importam se for publicar na loja.
+Para uso pessoal, o que mais pesa agora é **conferir no aparelho** o que foi feito (Cofre, PIN, Lixeira) e depois o **SEC-002** (criptografar o Cofre). LICENSE, política de privacidade, secrets do CI e a keystore forte só importam se for publicar na loja. Próximos passos em `PROXIMOS_PASSOS.md`.
 
 Esforço: P = pequeno, M = médio, G = grande.
-
-## Documentação: o que foi feito
-
-- [README.md](../README.md) reescrito: o que faz, requisitos, como rodar, atalhos `rps`, estrutura, permissões.
-- [CHANGELOG.md](../CHANGELOG.md) criado, com a convenção de commits no README.
-- [ARQUITETURA.md](ARQUITETURA.md) com camadas, features, onde cada dado fica e o fluxo de abertura.
-- [ADRs](adr/README.md) 0001 a 0005: estrutura por feature e `get_it`, varredura por arquivos, Lixeira, Cofre e tema.
-- [LICENCAS_DEPENDENCIAS.md](LICENCAS_DEPENDENCIAS.md): 118 pacotes, todos BSD-3, MIT ou Apache-2.0.
-- [POLITICA_DE_PRIVACIDADE.md](POLITICA_DE_PRIVACIDADE.md): rascunho, falta o contato.
-- [CONTRIBUTING.md](../CONTRIBUTING.md) e comentários `///` nas interfaces de `domain/`.
-- `description` do `pubspec.yaml` corrigida.
 
 ## Documentação: o que falta
 
