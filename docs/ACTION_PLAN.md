@@ -8,7 +8,7 @@
 
 Esforço: P (≤2 dias), M (≤2 semanas), G (>2 semanas). Severidade e impacto de cada ID estão em `TECH_DEBT_REGISTER.md`. Itens concluídos saem desta lista (histórico em `CHANGELOG.md`). Notas em `PONTUACAO_E_PENDENCIAS.md`.
 
-**Situação:** 20 de 37 débitos feitos, 6 parciais, 11 pendentes. Os 4 críticos (OPS-001, DEBT-002, SEC-001, SEC-003) estão feitos.
+**Situação:** 22 de 37 débitos feitos, 4 parciais, 11 pendentes. Os 4 críticos (OPS-001, DEBT-002, SEC-001, SEC-003) estão feitos.
 
 ## 1. Falta só você (decisão ou ação sua)
 
@@ -16,8 +16,7 @@ Esforço: P (≤2 dias), M (≤2 semanas), G (>2 semanas). Severidade e impacto 
 |----|--------|----------|-------------|---------|
 | DOC-003 | LICENSE | CHANGELOG e convenção de commits | Escolher a licença (MIT, Apache-2.0 ou proprietária) | P |
 | SEC-009 | Política de privacidade | Permissões `READ_MEDIA_*` e `photo_manager` removidos; rascunho da política | Preencher o contato e revisar antes de publicar | P |
-| OPS-002 | CI (analyze, test, build release) | `.github/workflows/ci.yml` pronto | Enviar o código ao GitHub e rodar; criar os secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` para assinar o APK | M |
-| SEC-008 | Dependabot e scanner de CVE | `.github/dependabot.yml` e `security.yml` prontos | Rodar a primeira vez no GitHub | P |
+| OPS-002 | Assinar o APK no CI | O CI já roda no GitHub (analyze, testes e build release passam) | Criar os secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`; sem eles o APK do CI sai assinado com a chave de debug (e o artefato avisa) | P |
 
 ## 2. Falta conferir no aparelho
 

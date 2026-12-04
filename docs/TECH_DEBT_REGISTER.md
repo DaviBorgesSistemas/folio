@@ -20,11 +20,11 @@ Esforço: P (≤2 dias), M (≤2 semanas), G (>2 semanas). Detalhes e evidência
 | SEC-003 | Release assinado com chave debug | infra | Crítica | P | Impossível publicar/atualizar com segurança | ✅ Feito (trocar a senha da keystore antes de publicar) |
 | SEC-002 | Cofre sem criptografia, backup não controlado | arquitetura/segurança | Alta | G | Promessa de privacidade não cumprida | ⬜ Pendente |
 | ARQ-005 | Scanner por filesystem em vez de MediaStore | arquitetura | Alta | G | Dependência de MANAGE_EXTERNAL_STORAGE, risco de política e performance | ⬜ Pendente |
-| OPS-002 | Sem CI/CD | infra | Alta | M | Builds/análises não reprodutíveis, sem gate de qualidade | 🟡 Parcial (workflow pronto; nunca rodou no GitHub) |
+| OPS-002 | Sem CI/CD | infra | Alta | M | Builds/análises não reprodutíveis, sem gate de qualidade | ✅ Feito (CI verde no GitHub; falta criar os secrets para assinar o APK) |
 | SEC-004 | MANAGE_EXTERNAL_STORAGE + Lixeira compartilhada | arquitetura/segurança | Média | M | Exposição de fotos "excluídas"; rejeição na loja | ⬜ Pendente |
 | SEC-005 | Miniaturas do Cofre em cache em claro | código/segurança | Média | P | Vazamento de conteúdo protegido | ✅ Feito (conferir no aparelho) |
 | SEC-006 | Sem FLAG_SECURE / re-bloqueio | código/segurança | Média | P | Exposição em recentes/sessão aberta | ✅ Feito (conferir no aparelho) |
-| SEC-008 | Sem scanner de CVE/política de atualização | infra | Média | P | Vulnerabilidades de dependência não detectadas | 🟡 Parcial (workflows prontos; nunca rodaram no GitHub) |
+| SEC-008 | Sem scanner de CVE/política de atualização | infra | Média | P | Vulnerabilidades de dependência não detectadas | ✅ Feito (scanner e Dependabot rodando no GitHub) |
 | ARQ-001 | Camadas violadas (UI→data, controller→widget, shared→feature) | arquitetura | Média | M | Acoplamento, mudanças caras | 🟡 Parcial (camadas inferiores limpas; telas ainda importam `data`) |
 | ARQ-002 | Service locator em 15 arquivos de UI | arquitetura | Média | M | Testes de widget inviáveis | ⬜ Pendente |
 | ARQ-003 | Tema estático global + rebuild forçado | arquitetura | Média | M | Bugs de tema, custo de rebuild | ⬜ Pendente |
@@ -70,9 +70,9 @@ Esforço: P (≤2 dias), M (≤2 semanas), G (>2 semanas). Detalhes e evidência
 | UX-003 | Retrato travado | Baixa | P | Decisão de produto |
 | UX-004 | Tokens de cor contornados | Baixa | M | Junto com o ARQ-003 |
 
-**Parciais (6):** OPS-002, SEC-008, SEC-009, ARQ-001, DEBT-006 e DOC-003, com o que falta na coluna Status acima.
+**Parciais (4):** SEC-009, ARQ-001, DEBT-006 e DOC-003, com o que falta na coluna Status acima.
 
-**Feitos (20):** OPS-001, DEBT-007, OPS-003, UX-001, DEBT-002, SEC-001, SEC-003, SEC-005, SEC-006, SEC-007, ARQ-006, DEBT-003, DEBT-004, DEBT-005, DEBT-008, DEBT-009, UX-005, DOC-001, DOC-002, DOC-004 (SEC-003 com a ressalva da senha da keystore).
+**Feitos (22):** OPS-001, OPS-002, SEC-008, DEBT-007, OPS-003, UX-001, DEBT-002, SEC-001, SEC-003, SEC-005, SEC-006, SEC-007, ARQ-006, DEBT-003, DEBT-004, DEBT-005, DEBT-008, DEBT-009, UX-005, DOC-001, DOC-002, DOC-004 (SEC-003 com a ressalva da senha da keystore).
 
 ## 2. Críticos vs. aceitáveis
 

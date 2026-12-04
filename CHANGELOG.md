@@ -35,6 +35,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Tema claro: fundo lavanda com brilhos violeta, rosa e verde-água, baseado na paleta do tema escuro.
 
 ### Infraestrutura
+- O CI e o scanner de CVE rodaram no GitHub e passaram (analyze, 80 testes, build release). O Dependabot já abre PRs. OPS-002 e SEC-008. Para o APK do CI sair assinado, criar os secrets da keystore.
 - CI no GitHub Actions (`.github/workflows/ci.yml`): `flutter analyze` e `flutter test --coverage` a cada push e pull request. Ainda não foi executado no GitHub. OPS-002.
 - Dependabot para pub, Gradle e as ações do CI (`.github/dependabot.yml`). SEC-008.
 

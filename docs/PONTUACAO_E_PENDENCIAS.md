@@ -2,7 +2,7 @@
 
 Fonte: `ARCHITECTURAL_REVIEW.md`, `ACTION_PLAN.md` e `EXECUTIVE_SUMMARY.md` (análise de 2026-12-04). Atualizado depois da documentação e das correções de código (DEBT-002/003/004/005/006/007/008/009, SEC-001/003/005/006/007/009, ARQ-006, OPS-001/003, UX-001/005; veja o registro completo em `TECH_DEBT_REGISTER.md`).
 
-## Nota geral: 6,3 de 10 (era 4,7)
+## Nota geral: 6,5 de 10 (era 4,7)
 
 A nota geral é a média simples das 6 notas abaixo.
 
@@ -13,13 +13,13 @@ A nota geral é a média simples das 6 notas abaixo.
 | Fundamentos (código) | **6/10** (igual) | Integridade de dados corrigida e `domain`/`data`/`shared` não importam mais `presentation`. Seguem as telas importando `data` direto, 27 chamadas `getIt` nas telas e 5 arquivos com mais de 500 linhas. |
 | Segurança | **6/10** (era 4) | PIN com hash lento e espera por tentativas, release assinado com keystore própria, `FLAG_SECURE` e re-bloqueio no Cofre, sem cache de miniaturas do Cofre, nomes de arquivo validados e permissões `READ_MEDIA_*` removidas. Seguem abertos: fotos do Cofre sem criptografia (SEC-002) e permissão de acesso total aos arquivos (SEC-004). |
 | Experiência (UX) | **7/10** (era 6) | Visual consistente, feedback de erro em todas as operações de arquivo, aviso de perda do Cofre e acessibilidade testada (rótulos, alvos de 48 dp, contraste 4,5:1). Faltam idiomas, o TalkBack no aparelho e retrato/landscape. |
-| Operações | **6/10** (era 3) | 80 testes (unitários, de acessibilidade e 6 de integração no aparelho), log local de erros exportável e CI com workflow pronto. Falta o CI rodar no GitHub e crash reporting externo (descartado por ora). |
+| Operações | **7/10** (era 3) | 80 testes (unitários, de acessibilidade e 6 de integração no aparelho), log local de erros exportável, CI verde no GitHub (analyze, testes, build release) e Dependabot e scanner de CVE ativos. Falta assinar o APK no CI (secrets) e crash reporting externo (descartado por ora). |
 | Documentação | **7/10** (era 3) | README, CHANGELOG, CONTRIBUTING, arquitetura, 5 ADRs, licenças das dependências, rascunho da política de privacidade e comentários de API nas interfaces. Faltam LICENSE, o motivo real nos ADRs e política de atualização de dependências. |
 | Performance | **6/10** | Cache de miniaturas em JPEG com limite de 200 MB e favoritos sem `exists` por toque. A biblioteca ainda é varrida inteira a cada abertura (ARQ-005/PERF-001). |
 
 ## O que precisa ser feito
 
-**20 de 37 débitos feitos, 6 parciais, 11 pendentes.** Os 4 críticos (OPS-001, DEBT-002, SEC-001, SEC-003) estão feitos. Itens concluídos saem desta lista; o detalhe de cada um está em `TECH_DEBT_REGISTER.md` e `ACTION_PLAN.md`.
+**22 de 37 débitos feitos, 4 parciais, 11 pendentes.** Os 4 críticos (OPS-001, DEBT-002, SEC-001, SEC-003) estão feitos. Itens concluídos saem desta lista; o detalhe de cada um está em `TECH_DEBT_REGISTER.md` e `ACTION_PLAN.md`.
 
 ### 1. Falta só você
 
@@ -27,8 +27,7 @@ A nota geral é a média simples das 6 notas abaixo.
 |---|---|---|---|
 | DOC-003 | LICENSE | Escolher a licença (MIT, Apache-2.0 ou proprietária) | P |
 | SEC-009 | Política de privacidade | Preencher o contato e revisar (permissões já removidas) | P |
-| OPS-002 | CI | Enviar ao GitHub, rodar e criar os secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` | M |
-| SEC-008 | Dependabot e scanner de CVE | Rodar a primeira vez no GitHub | P |
+| OPS-002 | Assinar o APK no CI | O CI já roda no GitHub e passa. Criar os secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` | P |
 
 ### 2. Falta conferir no aparelho
 
