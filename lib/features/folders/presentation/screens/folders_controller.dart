@@ -58,6 +58,12 @@ class FoldersController {
     return [if (showAlbum) _favorites.value, ...sortedRows];
   }
 
+  /// Pastas reais do aparelho (sem filtro de busca), para copiar/mover.
+  List<ScanRow> get destinations => [
+    for (final row in _scan.value.rows)
+      if (row.isDone) row,
+  ];
+
   List<ScanRow> get sortedRows {
     final term = _term;
     final rows = _scan.value.rows

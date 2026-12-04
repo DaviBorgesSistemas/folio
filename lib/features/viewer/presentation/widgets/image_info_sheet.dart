@@ -114,3 +114,81 @@ class _InfoSheet extends StatelessWidget {
     );
   }
 }
+
+/// Resumo de várias imagens: quantidade, tamanho total e período.
+Future<void> showSelectionInfoSheet(
+  BuildContext context,
+  List<FolderImage> images,
+) {
+  String date(DateTime d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(d.day)}/${two(d.month)}/${d.year}';
+  }
+
+  final dates = [for (final i in images) i.modified]..sort();
+  final total = images.fold<int>(0, (sum, i) => sum + i.size);
+  final rows = [
+    ('Imagens', formatImageCount(images.length)),
+    ('Tamanho', formatBytes(total)),
+    if (dates.isNotEmpty)
+      (
+        'Período',
+        dates.first.year <= 1970
+            ? '—'
+            : '${date(dates.first)} a ${date(dates.last)}',
+      ),
+  ];
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    builder: (context) => GlassBox(
+      radius: 28,
+      tint: AppColors.glassBarTint,
+      padding: EdgeInsets.fromLTRB(
+        24,
+        28,
+        24,
+        24 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Informações',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 20),
+          for (final (label, value) in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Row(
+                spacing: 12,
+                children: [
+                  SizedBox(
+                    width: 104,
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}

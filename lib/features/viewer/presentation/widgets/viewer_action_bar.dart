@@ -16,7 +16,9 @@ class ViewerActionBar extends StatelessWidget {
   final VoidCallback onLock;
   final VoidCallback onDelete;
   final VoidCallback onEdit;
-  final VoidCallback onMore;
+
+  /// Recebe o contexto do botão para ancorar o menu nele.
+  final void Function(BuildContext anchor) onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -26,15 +28,15 @@ class ViewerActionBar extends StatelessWidget {
         tint: AppColors.glassBarTint,
         child: Row(
           children: [
-            _Action(Icons.share_outlined, 'Compartilhar', onShare),
-            _Action(Icons.lock_outline, 'Bloquear', onLock),
+            _Action(Icons.share_outlined, 'Compartilhar', (_) => onShare()),
+            _Action(Icons.lock_outline, 'Bloquear', (_) => onLock()),
             _Action(
               Icons.delete_outline,
               'Excluir',
-              onDelete,
+              (_) => onDelete(),
               color: AppColors.danger,
             ),
-            _Action(Icons.auto_fix_high, 'Editar', onEdit),
+            _Action(Icons.auto_fix_high, 'Editar', (_) => onEdit()),
             _Action(Icons.more_vert, 'Mais', onMore),
           ],
         ),
@@ -53,14 +55,14 @@ class _Action extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final void Function(BuildContext anchor) onTap;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: InkWell(
-        onTap: onTap,
+        onTap: () => onTap(context),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 4,

@@ -15,6 +15,17 @@ const _imageExtensions = {
   'heic',
   'heif',
 };
+const _videoExtensions = {
+  'mp4',
+  'mkv',
+  'mov',
+  'avi',
+  'webm',
+  '3gp',
+  'm4v',
+  'mpeg',
+  'mpg',
+};
 const _emptyFoldersPerProgressUpdate = 25;
 const _maxCoversPerFolder = 4;
 const _statBatchSize = 64;
@@ -95,7 +106,7 @@ bool _isIgnoredFolder(Directory folder, Directory parent, Directory root) {
 Future<_FolderImages> _readImages(Directory folder) async {
   final images = <File>[];
   await for (final entity in _listEntitiesIgnoringErrors(folder)) {
-    if (entity is File && isImagePath(entity.path)) images.add(entity);
+    if (entity is File && isMediaPath(entity.path)) images.add(entity);
   }
 
   var newest = <_DatedImage>[];
@@ -125,10 +136,17 @@ Future<_DatedImage> _dated(File image) async {
   }
 }
 
-bool isImagePath(String path) {
+String _extensionOf(String path) {
   final dotIndex = path.lastIndexOf('.');
-  if (dotIndex < 0) return false;
-  return _imageExtensions.contains(path.substring(dotIndex + 1).toLowerCase());
+  if (dotIndex < 0) return '';
+  return path.substring(dotIndex + 1).toLowerCase();
 }
+
+bool isImagePath(String path) => _imageExtensions.contains(_extensionOf(path));
+
+bool isVideoPath(String path) => _videoExtensions.contains(_extensionOf(path));
+
+/// Foto ou vídeo: tudo que o app lista.
+bool isMediaPath(String path) => isImagePath(path) || isVideoPath(path);
 
 String _baseName(String path) => path.split(RegExp(r'[\/]')).last;

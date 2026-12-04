@@ -1,11 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:folio/shared/media/media_image.dart';
 import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:folio/features/folder_images/data/folder_images_loader.dart';
+import 'package:folio/features/folder_images/data/image_file_operations.dart';
+import 'package:folio/features/folder_images/presentation/screens/collage_screen.dart';
+import 'package:folio/features/folder_images/presentation/widgets/folder_action_dialogs.dart';
+import 'package:folio/features/viewer/presentation/widgets/image_info_sheet.dart';
 import 'package:folio/features/folders/domain/entities/library_listener.dart';
 import 'package:folio/features/viewer/presentation/screens/image_viewer_screen.dart';
 import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
@@ -13,12 +18,23 @@ import 'package:folio/features/folder_images/presentation/widgets/selection_bar.
 import 'package:folio/features/folders/presentation/screens/widgets/photos_loading.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
+import 'package:folio/shared/widgets/delete_sheet.dart';
 import 'package:folio/shared/widgets/folio_snackbar.dart';
+import 'package:folio/shared/widgets/select_circle.dart';
+import 'package:share_plus/share_plus.dart';
 
 class FolderImagesScreen extends StatefulWidget {
-  const FolderImagesScreen(this.row, {super.key, this.listener});
+  const FolderImagesScreen(
+    this.row, {
+    super.key,
+    this.listener,
+    this.destinations = const [],
+  });
 
   final ScanRow row;
+
+  /// Pastas do aparelho disponíveis para copiar ou mover imagens.
+  final List<ScanRow> destinations;
 
   /// Avisa a tela anterior, na hora, de exclusões e favoritas.
   final LibraryListener? listener;
@@ -33,6 +49,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
   List<FolderImage>? _images;
   var _favorites = <String>{};
   var _sort = const SortOption(SortBy.created, ascending: false);
+  late var _row = widget.row;
   var _columns = 3;
   Set<String>? _selected;
   String? _query;
@@ -68,12 +85,12 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
 
   Future<void> _load() async {
     final favorites = await _favoritesRepository.list();
-    final images = widget.row.isFavorites
+    final images = _row.isFavorites
         ? [
             for (final path in favorites.reversed)
               if (File(path).existsSync()) _stub(path),
           ]
-        : await loadFolderImages(widget.row.path);
+        : await loadFolderImages(_row.path);
     if (!mounted) return;
     setState(() {
       _favorites = favorites.toSet();
@@ -113,13 +130,26 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
     return list;
   }
 
-  void _openViewer(List<FolderImage> images, int index) {
+  void _openViewer(
+    List<FolderImage> images,
+    int index, {
+    bool autoPlay = false,
+    int interval = 3,
+  }) {
     Navigator.of(context).push(
       imageViewerRoute(
         ImageViewerScreen(
           images: images,
           initialIndex: index,
+          autoPlay: autoPlay,
+          slideshowSeconds: interval,
           favorites: _favorites,
+          destinations: widget.destinations,
+          onChanged: (removed, added) {
+            if (removed.isNotEmpty) widget.listener?.onRemoved?.call(removed);
+            widget.listener?.onRestored?.call(added);
+            _load();
+          },
           onFavorites: (paths) {
             setState(() => _favorites = paths.toSet());
             widget.listener?.onFavorites?.call(paths);
@@ -140,6 +170,43 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openCollage() async {
+    final paths = [
+      for (final i in _images ?? const <FolderImage>[])
+        if (_selected?.contains(i.path) ?? false) i.path,
+    ];
+    if (paths.length < 2) return;
+    final saved = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => CollageScreen(
+          paths: paths,
+          saveDir: _row.isFavorites ? File(paths.first).parent.path : _row.path,
+        ),
+      ),
+    );
+    if (saved == null || !mounted) return;
+    setState(() => _selected = null);
+    widget.listener?.onRestored?.call([saved]);
+    await _load();
+    if (mounted) _showMessage('Colagem salva');
+  }
+
+  var _slideshowSeconds = 3;
+
+  Future<void> _startSlideshow() async {
+    final images = _sorted;
+    if (images.isEmpty) return;
+    final seconds = await showSlideshowIntervalDialog(
+      context,
+      _slideshowSeconds,
+    );
+    if (seconds == null || !mounted) return;
+    _slideshowSeconds = seconds;
+    // Como entrar na primeira imagem do álbum e ir passando.
+    const start = 0;
+    _openViewer(images, start, autoPlay: true, interval: seconds);
   }
 
   void _toggleSelected(String path) {
@@ -166,6 +233,174 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
     });
   }
 
+  void _onMore(MoreAction action) {
+    switch (action) {
+      case MoreAction.copyTo:
+        _transferSelected(move: false);
+      case MoreAction.moveTo:
+        _transferSelected(move: true);
+      case MoreAction.rename:
+        _renameSelected();
+      case MoreAction.favorite:
+        _favoriteSelected();
+      case MoreAction.edit:
+        _showMessage('Editar ainda não está disponível');
+      case MoreAction.setAs:
+        _showMessage('Definir como ainda não está disponível');
+      case MoreAction.collage:
+        _openCollage();
+      case MoreAction.info:
+        final chosen = [
+          for (final i in _images ?? const <FolderImage>[])
+            if (_selected?.contains(i.path) ?? false) i,
+        ];
+        if (chosen.length == 1) {
+          showImageInfoSheet(context, chosen.first);
+        } else if (chosen.isNotEmpty) {
+          showSelectionInfoSheet(context, chosen);
+        }
+    }
+  }
+
+  /// Favoritas seguem o arquivo quando ele muda de caminho.
+  Future<void> _carryFavorites(Map<String, String> moved) async {
+    for (final entry in moved.entries) {
+      if (!_favorites.contains(entry.key)) continue;
+      await _favoritesRepository.remove(entry.key);
+      await _favoritesRepository.add(entry.value);
+    }
+    final favorites = await _favoritesRepository.list();
+    if (!mounted) return;
+    setState(() => _favorites = favorites.toSet());
+    widget.listener?.onFavorites?.call(favorites);
+  }
+
+  Future<void> _transferSelected({required bool move}) async {
+    final selected = _selected;
+    if (selected == null || selected.isEmpty) return;
+    final dest = await showDestinationSheet(
+      context,
+      title: move ? 'Mover para' : 'Copiar para',
+      folders: [
+        for (final folder in widget.destinations)
+          if (folder.path != _row.path) folder,
+      ],
+    );
+    if (dest == null || !mounted) return;
+    final done = <String, String>{};
+    try {
+      for (final path in selected) {
+        done[path] = move
+            ? await moveImage(path, dest.path)
+            : await copyImage(path, dest.path);
+      }
+    } catch (_) {
+      if (mounted) _showMessage('Não foi possível concluir a operação');
+    }
+    if (!mounted || done.isEmpty) return;
+    setState(() {
+      if (move) {
+        _images = _images?.where((i) => !done.containsKey(i.path)).toList();
+      }
+      _selected = null;
+    });
+    if (move) {
+      widget.listener?.onRemoved?.call(done.keys);
+      await _carryFavorites(done);
+      if (_row.isFavorites) await _load();
+    }
+    widget.listener?.onRestored?.call(done.values);
+    if (!mounted) return;
+    final n = done.length;
+    _showMessage(
+      '${move ? 'Movida' : 'Copiada'}${n == 1 ? '' : 's'} '
+      '${n == 1 ? '' : '$n imagens '}para ${dest.name}',
+    );
+  }
+
+  /// Renomeia a pasta (álbum) no aparelho e acompanha os caminhos novos.
+  Future<void> _renameFolder() async {
+    final newName = await showNameDialog(
+      context,
+      title: 'Renomear álbum',
+      initial: _row.name,
+    );
+    if (newName == null || newName == _row.name || !mounted) return;
+    final parent = _row.path.substring(0, _row.path.lastIndexOf('/'));
+    final target = '$parent/$newName';
+    if (Directory(target).existsSync()) {
+      _showMessage('Já existe uma pasta com esse nome');
+      return;
+    }
+    try {
+      await Directory(_row.path).rename(target);
+    } catch (_) {
+      if (mounted) _showMessage('Não foi possível renomear a pasta');
+      return;
+    }
+    final oldImages = [
+      for (final i in _images ?? const <FolderImage>[]) i.path,
+    ];
+    final moved = {
+      for (final path in oldImages)
+        path: '$target/${path.substring(path.lastIndexOf('/') + 1)}',
+    };
+    final oldPath = _row.path;
+    setState(() {
+      _row = ScanRow(
+        name: newName,
+        path: target,
+        count: _row.count,
+        isDone: true,
+        covers: [for (final c in _row.covers) c.replaceFirst(oldPath, target)],
+        modified: _row.modified,
+      );
+      _images = [
+        for (final i in _images ?? const <FolderImage>[])
+          FolderImage(
+            path: moved[i.path]!,
+            modified: i.modified,
+            created: i.created,
+            size: i.size,
+          ),
+      ];
+    });
+    widget.listener?.onRemoved?.call(oldImages);
+    widget.listener?.onRestored?.call(moved.values);
+    await _carryFavorites(moved);
+  }
+
+  Future<void> _renameSelected() async {
+    final path = _selected?.singleOrNull;
+    if (path == null) return;
+    final newName = await showRenameDialog(context, path.split('/').last);
+    if (newName == null || !mounted) return;
+    final target = await renameImage(path, newName);
+    if (!mounted) return;
+    if (target == null) {
+      _showMessage('Já existe um arquivo com esse nome');
+      return;
+    }
+    setState(() {
+      _images = [
+        for (final image in _images ?? const <FolderImage>[])
+          image.path == path ? _stub(target) : image,
+      ];
+      _selected = null;
+    });
+    widget.listener?.onRemoved?.call([path]);
+    widget.listener?.onRestored?.call([target]);
+    await _carryFavorites({path: target});
+  }
+
+  Future<void> _shareSelected() async {
+    final selected = _selected;
+    if (selected == null || selected.isEmpty) return;
+    await SharePlus.instance.share(
+      ShareParams(files: [for (final path in selected) XFile(path)]),
+    );
+  }
+
   Future<void> _favoriteSelected() async {
     final selected = _selected;
     if (selected == null || selected.isEmpty) return;
@@ -190,7 +425,11 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
   Future<void> _deleteSelected() async {
     final selected = _selected;
     if (selected == null || selected.isEmpty) return;
+    final choice = await showDeleteSheet(context);
+    if (choice == null || !mounted) return;
+    final permanent = choice == DeleteChoice.permanent;
     final moved = await _trash.moveToTrash(selected.toList());
+    if (permanent) await _trash.deleteForever(moved);
     if (!mounted) return;
     final gone = {for (final entry in moved) entry.originalPath};
     setState(() {
@@ -199,9 +438,14 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
     });
     widget.listener?.onRemoved?.call(gone);
     final n = moved.length;
+    final message = n == 1 ? 'Imagem excluída' : '$n imagens excluídas';
+    if (permanent) {
+      _showMessage(message);
+      return;
+    }
     showFolioSnackBar(
       context,
-      n == 1 ? 'Imagem excluída' : '$n imagens excluídas',
+      message,
       actionLabel: 'Desfazer',
       onAction: () async {
         await _trash.restore(moved);
@@ -216,7 +460,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
   @override
   Widget build(BuildContext context) {
     final images = _images;
-    final count = images?.length ?? widget.row.count;
+    final count = images?.length ?? _row.count;
     return PopScope(
       canPop: !_isSelecting && !_isSearching,
       onPopInvokedWithResult: (didPop, _) {
@@ -231,21 +475,31 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
         appBar: _buildAppBar(count),
         body: images == null
             ? const PhotosLoading()
-            : Stack(
-                children: [
-                  _buildGrid(),
-                  if (_isSelecting)
-                    Positioned(
-                      left: 14,
-                      right: 14,
-                      bottom: 14 + MediaQuery.viewPaddingOf(context).bottom,
-                      child: SelectionBar(
-                        enabled: _selected!.isNotEmpty,
-                        onFavorite: _favoriteSelected,
-                        onDelete: _deleteSelected,
+            // A grade termina acima da barra de navegação do sistema, que
+            // fica sobre o fundo do app em vez de mostrar as imagens por baixo.
+            : Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewPaddingOf(context).bottom,
+                ),
+                child: Stack(
+                  children: [
+                    _buildGrid(),
+                    if (_isSelecting)
+                      Positioned(
+                        left: 14,
+                        right: 14,
+                        bottom: 14,
+                        child: SelectionBar(
+                          enabled: _selected!.isNotEmpty,
+                          onShare: _shareSelected,
+                          onFavorite: _favoriteSelected,
+                          onDelete: _deleteSelected,
+                          single: _selected!.length == 1,
+                          onMore: _onMore,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
       ),
     );
@@ -273,6 +527,20 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
             icon: const Icon(Icons.select_all),
             onPressed: _toggleSelectAll,
           ),
+          FolderMenu(
+            onLock: () => _showMessage('Bloquear ainda não está disponível'),
+            onSelect: null,
+            onRename: n == 1 ? _renameSelected : null,
+            onSlideshow: _startSlideshow,
+            onSort: () async {
+              final result = await showSortDialog(context, _sort);
+              if (result != null) setState(() => _sort = result);
+            },
+            onColumns: () async {
+              final result = await showColumnsSheet(context, _columns);
+              if (result != null) setState(() => _columns = result);
+            },
+          ),
           const SizedBox(width: 8),
         ],
       );
@@ -284,7 +552,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.row.name,
+            _row.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
@@ -306,7 +574,10 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
           onPressed: _openSearch,
         ),
         FolderMenu(
+          onLock: () => _showMessage('Bloquear ainda não está disponível'),
           onSelect: () => setState(() => _selected = <String>{}),
+          onRename: _row.isFavorites ? null : _renameFolder,
+          onSlideshow: _startSlideshow,
           onSort: () async {
             final result = await showSortDialog(context, _sort);
             if (result != null) setState(() => _sort = result);
@@ -402,12 +673,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
       );
     }
     return GridView.builder(
-      padding: EdgeInsets.fromLTRB(
-        8,
-        4,
-        8,
-        96 + MediaQuery.viewPaddingOf(context).bottom,
-      ),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 96),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: _columns,
         mainAxisSpacing: 4,
@@ -473,10 +739,9 @@ class _ImageTile extends StatelessWidget {
               opacity: isSelected ? 0.6 : 1,
               child: Hero(
                 tag: imageHeroTag(path),
-                child: Image.file(
-                  File(path),
+                child: Image(
+                  image: mediaImage(path, cacheWidth: decodeWidth),
                   fit: BoxFit.cover,
-                  cacheWidth: decodeWidth,
                   errorBuilder: (_, _, _) =>
                       ColoredBox(color: Colors.white.withValues(alpha: 0.06)),
                 ),
@@ -490,7 +755,7 @@ class _ImageTile extends StatelessWidget {
                 child: _NameLabel(label!, highlight),
               ),
             if (isSelecting)
-              Positioned(left: 8, top: 8, child: _SelectCircle(isSelected)),
+              Positioned(left: 8, top: 8, child: SelectCircle(isSelected)),
             if (isFavorite)
               const Positioned(
                 right: 8,
@@ -505,28 +770,6 @@ class _ImageTile extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _SelectCircle extends StatelessWidget {
-  const _SelectCircle(this.selected);
-
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 24,
-      height: 24,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: selected ? AppColors.accent : const Color(0x59000000),
-        border: selected ? null : Border.all(color: Colors.white, width: 2),
-      ),
-      child: selected
-          ? const Icon(Icons.check, size: 16, color: AppColors.onAccent)
-          : null,
     );
   }
 }

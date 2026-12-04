@@ -7,7 +7,7 @@ import 'package:folio/core/utils/app_orientation.dart';
 const _transparentEdgeToEdgeOverlay = SystemUiOverlayStyle(
   statusBarColor: Colors.transparent,
   systemNavigationBarColor: Colors.transparent,
-  systemNavigationBarContrastEnforced: false,
+  systemNavigationBarContrastEnforced: true,
   statusBarIconBrightness: Brightness.light,
   systemNavigationBarIconBrightness: Brightness.light,
 );

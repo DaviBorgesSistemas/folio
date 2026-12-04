@@ -28,18 +28,21 @@ Future<List<FolderImage>> loadFolderImages(String folderPath) async {
   await for (final entity in Directory(
     folderPath,
   ).list(followLinks: false).handleError((_) {})) {
-    if (entity is File && isImagePath(entity.path)) files.add(entity);
+    if (entity is File && isMediaPath(entity.path)) files.add(entity);
   }
 
   final images = <FolderImage>[];
   for (var start = 0; start < files.length; start += _statBatchSize) {
     final end = min(start + _statBatchSize, files.length);
-    images.addAll(await Future.wait(files.sublist(start, end).map(_read)));
+    images.addAll(
+      await Future.wait(files.sublist(start, end).map(readFolderImage)),
+    );
   }
   return images;
 }
 
-Future<FolderImage> _read(File file) async {
+/// Lê data e tamanho de um único arquivo.
+Future<FolderImage> readFolderImage(File file) async {
   try {
     final stat = await file.stat();
     // No Android não há data de criação: "changed" é a mais próxima.

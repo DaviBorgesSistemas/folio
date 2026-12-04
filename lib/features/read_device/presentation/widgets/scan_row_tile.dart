@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
+import 'package:folio/features/splash/presentation/widgets/loading_dots.dart';
 
 class ScanRowTile extends StatelessWidget {
   const ScanRowTile({super.key, required this.row});
@@ -57,13 +58,7 @@ class _StatusIcon extends StatelessWidget {
       height: 22,
       child: isDone
           ? const Icon(Icons.check, size: 22, color: AppColors.accent)
-          : const Padding(
-              padding: EdgeInsets.all(2),
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.accent,
-              ),
-            ),
+          : const Center(child: LoadingDots(dotSize: 4, gap: 1.5)),
     );
   }
 }

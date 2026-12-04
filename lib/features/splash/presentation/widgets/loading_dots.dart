@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
 
 class LoadingDots extends StatefulWidget {
-  const LoadingDots({super.key});
+  const LoadingDots({super.key, this.dotSize = 8, this.gap = 4});
+
+  final double dotSize;
+  final double gap;
 
   @override
   State<LoadingDots> createState() => _LoadingDotsState();
@@ -32,7 +35,12 @@ class _LoadingDotsState extends State<LoadingDots>
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final delay in _dotDelays) _Dot(pulse: _pulseAt(delay)),
+            for (final delay in _dotDelays)
+              _Dot(
+                pulse: _pulseAt(delay),
+                size: widget.dotSize,
+                gap: widget.gap,
+              ),
           ],
         );
       },
@@ -47,19 +55,21 @@ class _LoadingDotsState extends State<LoadingDots>
 }
 
 class _Dot extends StatelessWidget {
-  const _Dot({required this.pulse});
+  const _Dot({required this.pulse, required this.size, required this.gap});
 
   final double pulse;
+  final double size;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: EdgeInsets.symmetric(horizontal: gap),
       child: Transform.scale(
         scale: 1 + 0.18 * pulse,
         child: Container(
-          width: 8,
-          height: 8,
+          width: size,
+          height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Color.lerp(AppColors.dotIdle, AppColors.accent, pulse),

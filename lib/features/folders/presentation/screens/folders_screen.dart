@@ -76,7 +76,7 @@ class _FoldersScreenState extends State<FoldersScreen>
             );
           }
           if (_controller.isInitialLoading) return const PhotosLoading();
-          return Column(
+          return Column( 
             children: [
               _FoldersTop(_controller),
               Expanded(child: _FoldersGrid(_controller)),
@@ -196,47 +196,54 @@ class _FoldersGrid extends StatelessWidget {
       ]),
       builder: (context, _) {
         final rows = controller.gridRows;
-        return RefreshIndicator(
-          onRefresh: controller.refresh,
-          color: AppColors.accent,
-          backgroundColor: AppColors.surface2,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              if (rows.isEmpty)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Text(
-                      'Nenhuma pasta encontrada',
-                      style: TextStyle(fontSize: 16, color: AppColors.muted),
+        // Termina acima da barra de navegação do sistema (sem imagens por baixo).
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewPaddingOf(context).bottom,
+          ),
+          child: RefreshIndicator(
+            onRefresh: controller.refresh,
+            color: AppColors.accent,
+            backgroundColor: AppColors.surface2,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                if (rows.isEmpty)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Text(
+                        'Nenhuma pasta encontrada',
+                        style: TextStyle(fontSize: 16, color: AppColors.muted),
+                      ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
+                    sliver: SliverGrid.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            mainAxisExtent: 225,
+                          ),
+                      itemCount: rows.length,
+                      itemBuilder: (context, index) => TileFolder(
+                        rows[index],
+                        key: ValueKey(rows[index].path),
+                        listener: controller.listener,
+                        destinations: controller.destinations,
+                        onReturn: controller.reconcile,
+                      ),
                     ),
                   ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 16,
-                  ),
-                  sliver: SliverGrid.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          mainAxisExtent: 225,
-                        ),
-                    itemCount: rows.length,
-                    itemBuilder: (context, index) => TileFolder(
-                      rows[index],
-                      key: ValueKey(rows[index].path),
-                      listener: controller.listener,
-                      onReturn: controller.reconcile,
-                    ),
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },

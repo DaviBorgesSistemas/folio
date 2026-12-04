@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
+import 'package:folio/shared/media/media_image.dart';
 import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
@@ -10,9 +9,16 @@ import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/shared/widgets/glass.dart';
 
 class TileFolder extends StatelessWidget {
-  const TileFolder(this.row, {super.key, this.listener, this.onReturn});
+  const TileFolder(
+    this.row, {
+    super.key,
+    this.listener,
+    this.onReturn,
+    this.destinations = const [],
+  });
 
   final ScanRow row;
+  final List<ScanRow> destinations;
   final LibraryListener? listener;
   final VoidCallback? onReturn;
 
@@ -21,9 +27,15 @@ class TileFolder extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () async {
-        await Navigator.of(
-          context,
-        ).push(FadeRoute(FolderImagesScreen(row, listener: listener)));
+        await Navigator.of(context).push(
+          FadeRoute(
+            FolderImagesScreen(
+              row,
+              listener: listener,
+              destinations: destinations,
+            ),
+          ),
+        );
         onReturn?.call();
       },
       child: GlassBox(
@@ -151,12 +163,11 @@ class _CoverImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.file(
-      File(path),
+    return Image(
+      image: mediaImage(path, cacheWidth: _decodeWidth),
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
-      cacheWidth: _decodeWidth,
       errorBuilder: (_, _, _) => const _EmptyCover(),
     );
   }

@@ -19,70 +19,202 @@ class SortOption {
   final bool ascending;
 }
 
-enum _MenuAction { select, sort, columns }
+enum _MenuAction { select, sort, rename, lock, slideshow, columns }
 
 class FolderMenu extends StatelessWidget {
   const FolderMenu({
     super.key,
     required this.onSelect,
     required this.onSort,
+    required this.onSlideshow,
     required this.onColumns,
+    required this.onLock,
+    this.onRename,
   });
 
-  final VoidCallback onSelect;
+  /// Null esconde o item (já está no modo de seleção).
+  final VoidCallback? onSelect;
   final VoidCallback onSort;
+  final VoidCallback onSlideshow;
   final VoidCallback onColumns;
+  final VoidCallback onLock;
+
+  /// Só informado quando exatamente uma imagem está selecionada.
+  final VoidCallback? onRename;
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<_MenuAction>(
-      tooltip: 'Mais opções',
-      color: const Color(0xF022232C),
-      surfaceTintColor: Colors.transparent,
-      elevation: 8,
-      constraints: const BoxConstraints.tightFor(width: 236),
-      padding: const EdgeInsets.all(8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: AppColors.glassBorder),
-      ),
-      offset: const Offset(0, 48),
-      onSelected: (action) => switch (action) {
-        _MenuAction.select => onSelect(),
-        _MenuAction.sort => onSort(),
-        _MenuAction.columns => onColumns(),
-      },
-      itemBuilder: (_) => [
-        _item(_MenuAction.select, Icons.check_circle_outline, 'Selecionar'),
-        _item(_MenuAction.sort, Icons.swap_vert, 'Ordenar por'),
-        _item(
-          _MenuAction.columns,
-          Icons.view_column_outlined,
-          'Colunas exibidas',
+    return FolioMenuButton<_MenuAction>(
+      items: [
+        if (onSelect != null)
+          (
+            value: _MenuAction.select,
+            icon: Icons.check_circle_outline,
+            label: 'Selecionar',
+          ),
+        (value: _MenuAction.sort, icon: Icons.swap_vert, label: 'Ordenar por'),
+        if (onRename != null)
+          (
+            value: _MenuAction.rename,
+            icon: Icons.edit_outlined,
+            label: 'Renomear',
+          ),
+        (value: _MenuAction.lock, icon: Icons.lock_outline, label: 'Bloquear'),
+        (
+          value: _MenuAction.slideshow,
+          icon: Icons.play_arrow_outlined,
+          label: 'Slideshow',
+        ),
+        (
+          value: _MenuAction.columns,
+          icon: Icons.view_column_outlined,
+          label: 'Colunas exibidas',
         ),
       ],
+      onSelected: (action) => switch (action) {
+        _MenuAction.select => onSelect?.call(),
+        _MenuAction.sort => onSort(),
+        _MenuAction.rename => onRename?.call(),
+        _MenuAction.lock => onLock(),
+        _MenuAction.slideshow => onSlideshow(),
+        _MenuAction.columns => onColumns(),
+      },
     );
   }
 }
 
-PopupMenuEntry<_MenuAction> _item(
-  _MenuAction value,
-  IconData icon,
-  String label,
-) => PopupMenuItem<_MenuAction>(
-  value: value,
-  height: 52,
-  child: Row(
-    spacing: 16,
-    children: [
-      Icon(icon, size: 22, color: AppColors.text),
-      Text(
-        label,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-      ),
-    ],
-  ),
-);
+typedef FolioMenuEntry<T> = ({T value, IconData icon, String label});
+
+const _menuWidth = 236.0;
+const _menuItemHeight = 52.0;
+const _menuMargin = 8.0;
+
+/// Menu que cresce a partir do botão tocado ([anchor]): abre para baixo se
+/// couber, senão para cima, alinhado à borda direita do botão.
+Future<T?> showFolioMenu<T>(
+  BuildContext context,
+  BuildContext anchor, {
+  required List<FolioMenuEntry<T>> items,
+}) {
+  final box = anchor.findRenderObject()! as RenderBox;
+  final button = box.localToGlobal(Offset.zero) & box.size;
+  final screen = MediaQuery.sizeOf(context);
+  final safe = MediaQuery.paddingOf(context);
+  final height = items.length * _menuItemHeight + 16;
+
+  final fitsBelow =
+      button.bottom + _menuMargin + height <=
+      screen.height - safe.bottom - _menuMargin;
+  final top = fitsBelow
+      ? button.bottom + _menuMargin
+      : button.top - _menuMargin - height;
+  final left = (button.right - _menuWidth).clamp(
+    _menuMargin,
+    screen.width - _menuWidth - _menuMargin,
+  );
+  // O menu "nasce" do centro do botão.
+  final origin = Alignment(
+    ((button.center.dx - left) / _menuWidth) * 2 - 1,
+    ((button.center.dy - top) / height) * 2 - 1,
+  );
+
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Fechar menu',
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 180),
+    transitionBuilder: (context, animation, _, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeIn,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          alignment: origin,
+          scale: Tween(begin: 0.6, end: 1.0).animate(curved),
+          child: child,
+        ),
+      );
+    },
+    pageBuilder: (dialogContext, _, _) => Stack(
+      children: [
+        Positioned(
+          left: left,
+          top: top,
+          width: _menuWidth,
+          child: Material(
+            color: const Color(0xF022232C),
+            elevation: 8,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: const BorderSide(color: AppColors.glassBorder),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final item in items)
+                    InkWell(
+                      onTap: () => Navigator.of(dialogContext).pop(item.value),
+                      child: SizedBox(
+                        height: _menuItemHeight,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Row(
+                            spacing: 16,
+                            children: [
+                              Icon(item.icon, size: 22, color: AppColors.text),
+                              Text(
+                                item.label,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.text,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Botão "⋮" que abre um [showFolioMenu] a partir dele mesmo.
+class FolioMenuButton<T> extends StatelessWidget {
+  const FolioMenuButton({
+    super.key,
+    required this.items,
+    required this.onSelected,
+  });
+
+  final List<FolioMenuEntry<T>> items;
+  final void Function(T value) onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: 'Mais opções',
+      icon: const Icon(Icons.more_vert),
+      onPressed: () async {
+        final value = await showFolioMenu<T>(context, context, items: items);
+        if (value != null) onSelected(value);
+      },
+    );
+  }
+}
 
 Future<SortOption?> showSortDialog(BuildContext context, SortOption current) {
   return showDialog<SortOption>(

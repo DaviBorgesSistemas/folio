@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/features/read_device/presentation/widgets/scan_row_tile.dart';
+import 'package:folio/features/splash/presentation/widgets/loading_dots.dart';
 import 'package:folio/shared/widgets/glass.dart';
 
 class ScanFolderList extends StatefulWidget {
@@ -96,14 +97,7 @@ class _SearchingFolders extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 16,
         children: [
-          SizedBox(
-            width: 32,
-            height: 32,
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              color: AppColors.accent,
-            ),
-          ),
+          LoadingDots(),
           Text(
             'Procurando suas pastas de imagens',
             style: TextStyle(fontSize: 15, color: AppColors.muted),
