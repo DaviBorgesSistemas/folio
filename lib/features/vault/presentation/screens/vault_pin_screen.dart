@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:folio/core/logging/app_log.dart';
 
 import 'package:flutter/material.dart';
 import 'package:folio/core/di/service_locator.dart';
@@ -91,7 +92,9 @@ class _VaultPinScreenState extends State<VaultPinScreen> {
       if (!mounted || !supported) return;
       setState(() => _hasBiometrics = true);
       await _authenticate();
-    } catch (_) {}
+    } catch (e, s) {
+      AppLog.error('vault_pin_screen', e, s);
+    }
   }
 
   Future<void> _authenticate() async {
@@ -225,11 +228,18 @@ class _VaultPinScreenState extends State<VaultPinScreen> {
               ),
               if (_isCreate)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
                   child: Text(
-                    'Desinstalar o app apaga os arquivos do Cofre.',
+                    'Atenção: o PIN não pode ser recuperado e desinstalar o '
+                    'app apaga para sempre os arquivos do Cofre. Faça cópia '
+                    'do que for importante.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: AppColors.muted),
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.text,
+                    ),
                   ),
                 ),
               const SizedBox(height: 12),
@@ -249,23 +259,27 @@ class _VaultPinScreenState extends State<VaultPinScreen> {
                     : null,
               ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: _length > 6 ? 14 : 24,
-                children: [
-                  for (var i = 0; i < _length; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 120),
-                      width: 18,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i < _pin.length
-                            ? AppColors.accent
-                            : AppColors.dotIdle,
+              Semantics(
+                label: 'PIN: ${_pin.length} de $_length dígitos',
+                excludeSemantics: true,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: _length > 6 ? 14 : 24,
+                  children: [
+                    for (var i = 0; i < _length; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 120),
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i < _pin.length
+                              ? AppColors.accent
+                              : AppColors.dotIdle,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
               SizedBox(
                 height: 36,
@@ -313,6 +327,7 @@ class _Keypad extends StatelessWidget {
     );
     Widget digit(int n) => _Key(
       onTap: () => onDigit('$n'),
+      label: '$n',
       child: Text(
         '$n',
         style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
@@ -328,6 +343,7 @@ class _Keypad extends StatelessWidget {
           digit(0),
           _Key(
             onTap: onBackspace,
+            label: 'Apagar',
             child: Icon(Icons.backspace, size: 30, color: AppColors.text),
           ),
         ]),
@@ -350,17 +366,24 @@ class _Keypad extends StatelessWidget {
 }
 
 class _Key extends StatelessWidget {
-  const _Key({required this.onTap, required this.child});
+  const _Key({required this.onTap, required this.label, required this.child});
 
   final VoidCallback onTap;
+  final String label;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return InkResponse(
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
       onTap: onTap,
-      radius: 40,
-      child: Center(child: child),
+      child: InkResponse(
+        onTap: onTap,
+        radius: 40,
+        child: Center(child: child),
+      ),
     );
   }
 }

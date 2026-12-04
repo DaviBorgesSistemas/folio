@@ -86,7 +86,13 @@ class _TrashScreenState extends State<TrashScreen> {
       danger: true,
     );
     if (!ok) return;
-    await _trash.deleteForever(chosen);
+    if (!mounted) return;
+    final done = await tryOrWarn(
+      context,
+      () => _trash.deleteForever(chosen),
+      'Não foi possível excluir',
+    );
+    if (!done) return;
     await _load();
     if (!mounted) return;
     showFolioSnackBar(
@@ -96,7 +102,13 @@ class _TrashScreenState extends State<TrashScreen> {
   }
 
   Future<void> _restore(List<TrashEntry> entries) async {
-    await _trash.restore(entries);
+    if (!mounted) return;
+    final done = await tryOrWarn(
+      context,
+      () => _trash.restore(entries),
+      'Não foi possível restaurar',
+    );
+    if (!done) return;
     widget.listener?.onRestored?.call([
       for (final entry in entries) entry.originalPath,
     ]);
@@ -119,7 +131,13 @@ class _TrashScreenState extends State<TrashScreen> {
       danger: true,
     );
     if (!ok) return;
-    await _trash.deleteForever(entries);
+    if (!mounted) return;
+    final done = await tryOrWarn(
+      context,
+      () => _trash.deleteForever(entries),
+      'Não foi possível esvaziar a lixeira',
+    );
+    if (!done) return;
     await _load();
     if (mounted) showFolioSnackBar(context, 'Lixeira esvaziada');
   }
@@ -150,7 +168,8 @@ class _TrashScreenState extends State<TrashScreen> {
                     ),
                     if (entries != null)
                       Text(
-                        '${formatCount(count)} ${pluralize(count, 'imagem', 'imagens')}',
+                        '${formatCount(count)} ${pluralize(count, 'imagem', 'imagens')}'
+                        ' · apagadas após ${trashRetention.inDays} dias',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,

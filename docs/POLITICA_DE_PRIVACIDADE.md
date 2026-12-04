@@ -27,6 +27,7 @@ Tudo fica no aparelho:
 
 ## O que o app não faz
 
+- Guarda um registro local de erros (`folio.log`, no armazenamento privado do app, até 256 KB). Ele não contém nomes de arquivo nem fotos e nunca sai do aparelho.
 - Não usa a internet. O app de produção não declara a permissão de internet.
 - Não coleta dados de uso, não registra falhas em servidor e não tem anúncios.
 - Não compartilha dados com terceiros.

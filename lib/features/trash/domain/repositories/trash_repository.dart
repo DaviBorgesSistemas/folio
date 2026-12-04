@@ -17,6 +17,9 @@ class TrashEntry {
   }
 }
 
+/// Quanto tempo um item fica na lixeira antes de ser apagado sozinho.
+const trashRetention = Duration(days: 30);
+
 /// Lixeira própria do app. Ver `docs/adr/0003-lixeira-propria.md`.
 abstract class TrashRepository {
   /// Move os arquivos para a lixeira e devolve o que foi movido.
@@ -29,4 +32,7 @@ abstract class TrashRepository {
 
   /// Apaga para sempre.
   Future<void> deleteForever(List<TrashEntry> entries);
+
+  /// Apaga o que está na lixeira há mais de [age]. Devolve quantos itens saíram.
+  Future<int> purgeOlderThan(Duration age);
 }

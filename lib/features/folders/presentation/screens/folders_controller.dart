@@ -1,9 +1,9 @@
 import 'dart:async';
+import 'package:folio/features/folder_images/domain/entities/sort_option.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
-import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
 import 'package:folio/features/folders/domain/entities/library_listener.dart';
 import 'package:folio/features/read_device/domain/entities/permission_denied_exception.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';

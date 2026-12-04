@@ -1,7 +1,7 @@
 import 'dart:io';
+import 'package:folio/core/utils/media_type.dart';
+import 'package:folio/core/logging/app_log.dart';
 import 'dart:math';
-
-import 'package:folio/features/read_device/data/datasources/device_scanner.dart';
 
 const _statBatchSize = 64;
 final _unknownDate = DateTime.fromMillisecondsSinceEpoch(0);
@@ -52,7 +52,8 @@ Future<FolderImage> readFolderImage(File file) async {
       created: stat.changed,
       size: stat.size,
     );
-  } catch (_) {
+  } catch (e, s) {
+    AppLog.error('folder_images_loader', e, s);
     return FolderImage(
       path: file.path,
       modified: _unknownDate,

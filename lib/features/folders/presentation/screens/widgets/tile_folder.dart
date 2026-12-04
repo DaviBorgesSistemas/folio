@@ -29,43 +29,50 @@ class TileFolder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () async {
-        await Navigator.of(context).push(
-          FadeRoute(
-            FolderImagesScreen(
-              row,
-              listener: listener,
-              destinations: destinations,
-            ),
-          ),
-        );
-        onReturn?.call();
-      },
-      child: asRow
-          ? _FolderRow(row)
-          : GlassBox(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: _CoverMosaic(
-                        covers: row.covers,
-                        showFavorite: row.isFavorites,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: _FolderCaption(row),
-                  ),
-                ],
+    return Semantics(
+      button: true,
+      label:
+          'Álbum ${row.name}, ${row.count} '
+          '${row.count == 1 ? 'imagem' : 'imagens'}',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () async {
+          await Navigator.of(context).push(
+            FadeRoute(
+              FolderImagesScreen(
+                row,
+                listener: listener,
+                destinations: destinations,
               ),
             ),
+          );
+          onReturn?.call();
+        },
+        child: asRow
+            ? _FolderRow(row)
+            : GlassBox(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: _CoverMosaic(
+                          covers: row.covers,
+                          showFavorite: row.isFavorites,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: _FolderCaption(row),
+                    ),
+                  ],
+                ),
+              ),
+      ),
     );
   }
 }

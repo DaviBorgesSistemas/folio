@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:folio/features/folder_images/domain/entities/sort_option.dart';
+import 'package:folio/core/utils/media_type.dart';
 
 import 'package:folio/shared/widgets/shimmer_box.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +24,6 @@ import 'package:folio/features/folders/presentation/screens/widgets/folders_menu
 import 'package:folio/features/trash/presentation/screens/trash_screen.dart';
 import 'package:folio/shared/widgets/app_snack_bar.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/photos_loading.dart';
-import 'package:folio/features/read_device/data/datasources/device_scanner.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/features/viewer/presentation/screens/image_viewer_screen.dart';
 import 'package:folio/shared/media/media_image.dart';
@@ -243,9 +244,12 @@ class _AllFilesScreenState extends State<AllFilesScreen> {
     final choice = await showDeleteSheet(context);
     if (choice == null || !mounted) return;
     final permanent = choice == DeleteChoice.permanent;
-    final moved = await _trash.moveToTrash(selected.toList());
-    if (permanent) await _trash.deleteForever(moved);
-    if (!mounted) return;
+    final moved = await runOrWarn(context, () async {
+      final moved = await _trash.moveToTrash(selected.toList());
+      if (permanent) await _trash.deleteForever(moved);
+      return moved;
+    }, 'Não foi possível excluir');
+    if (moved == null || !mounted) return;
     final gone = {for (final entry in moved) entry.originalPath};
     setState(() {
       _all = _all?.where((image) => !gone.contains(image.path)).toList();
@@ -263,7 +267,13 @@ class _AllFilesScreenState extends State<AllFilesScreen> {
       message,
       actionLabel: 'Desfazer',
       onAction: () async {
-        await _trash.restore(moved);
+        if (!mounted) return;
+        final ok = await tryOrWarn(
+          context,
+          () => _trash.restore(moved),
+          'Não foi possível desfazer',
+        );
+        if (!ok) return;
         _listener.onRestored?.call(gone);
         await _load();
       },

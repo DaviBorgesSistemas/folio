@@ -1,8 +1,8 @@
 # Pontuação e pendências — Folio
 
-Fonte: `ARCHITECTURAL_REVIEW.md`, `ACTION_PLAN.md` e `EXECUTIVE_SUMMARY.md` (análise de 2026-12-04). Atualizado depois da documentação e das correções de código (DEBT-002/003/004/005/009, SEC-001/003/005/006/007 e OPS-001).
+Fonte: `ARCHITECTURAL_REVIEW.md`, `ACTION_PLAN.md` e `EXECUTIVE_SUMMARY.md` (análise de 2026-12-04). Atualizado depois da documentação e das correções de código (DEBT-002/003/004/005/006/007/008/009, SEC-001/003/005/006/007/009, ARQ-006, OPS-001/003, UX-001/005; veja o registro completo em `TECH_DEBT_REGISTER.md`).
 
-## Nota geral: 6,0 de 10 (era 4,7)
+## Nota geral: 6,3 de 10 (era 4,7)
 
 A nota geral é a média simples das 6 notas abaixo.
 
@@ -10,61 +10,47 @@ A nota geral é a média simples das 6 notas abaixo.
 
 | Parte | Nota | Por quê |
 |---|---|---|
-| Fundamentos (código) | **6/10** (igual) | Os bugs de integridade de dados (índice, migração, mover/copiar) foram corrigidos, mas o que puxava a nota para baixo segue igual: 6 violações de camada, 27 chamadas `getIt` nas telas e 5 arquivos com mais de 500 linhas. |
-| Segurança | **6/10** (era 4) | PIN com hash lento e espera por tentativas, release assinado com keystore própria, `FLAG_SECURE` e re-bloqueio no Cofre, sem cache de miniaturas do Cofre e validação de nomes de arquivo. Seguem abertos: fotos do Cofre sem criptografia (SEC-002), permissão de acesso total (SEC-004) e permissões sem uso (SEC-009). |
-| Experiência (UX) | **6/10** | Visual consistente, mas faltam acessibilidade e idiomas. |
-| Operações | **5/10** (era 3) | 67 testes nas operações destrutivas, no PIN e na migração do Cofre. O workflow de CI existe, mas não rodou no GitHub. Continuam sem logs e com catches silenciosos. |
+| Fundamentos (código) | **6/10** (igual) | Integridade de dados corrigida e `domain`/`data`/`shared` não importam mais `presentation`. Seguem as telas importando `data` direto, 27 chamadas `getIt` nas telas e 5 arquivos com mais de 500 linhas. |
+| Segurança | **6/10** (era 4) | PIN com hash lento e espera por tentativas, release assinado com keystore própria, `FLAG_SECURE` e re-bloqueio no Cofre, sem cache de miniaturas do Cofre, nomes de arquivo validados e permissões `READ_MEDIA_*` removidas. Seguem abertos: fotos do Cofre sem criptografia (SEC-002) e permissão de acesso total aos arquivos (SEC-004). |
+| Experiência (UX) | **7/10** (era 6) | Visual consistente, feedback de erro em todas as operações de arquivo, aviso de perda do Cofre e acessibilidade testada (rótulos, alvos de 48 dp, contraste 4,5:1). Faltam idiomas, o TalkBack no aparelho e retrato/landscape. |
+| Operações | **6/10** (era 3) | 80 testes (unitários, de acessibilidade e 6 de integração no aparelho), log local de erros exportável e CI com workflow pronto. Falta o CI rodar no GitHub e crash reporting externo (descartado por ora). |
 | Documentação | **7/10** (era 3) | README, CHANGELOG, CONTRIBUTING, arquitetura, 5 ADRs, licenças das dependências, rascunho da política de privacidade e comentários de API nas interfaces. Faltam LICENSE, o motivo real nos ADRs e política de atualização de dependências. |
-| Performance | **6/10** | Há cache de miniaturas, mas a biblioteca é varrida inteira a cada abertura. |
+| Performance | **6/10** | Cache de miniaturas em JPEG com limite de 200 MB e favoritos sem `exists` por toque. A biblioteca ainda é varrida inteira a cada abertura (ARQ-005/PERF-001). |
 
 ## O que precisa ser feito
 
-### 1. Agora (4 críticos)
+**20 de 37 débitos feitos, 6 parciais, 11 pendentes.** Os 4 críticos (OPS-001, DEBT-002, SEC-001, SEC-003) estão feitos. Itens concluídos saem desta lista; o detalhe de cada um está em `TECH_DEBT_REGISTER.md` e `ACTION_PLAN.md`.
 
-| ID | Tarefa | Esforço |
-|---|---|---|
-| OPS-001 | ~~Criar testes das operações destrutivas~~ **Feito**: 67 testes (Lixeira, operações de arquivo, PIN, migração do Cofre, Favoritos, `FoldersController`) e cobertura gerada. O `widget_test.dart` deletado não foi restaurado (era o contador padrão, obsoleto). | G |
-| DEBT-002 | ~~Proteger o índice da Lixeira/Cofre~~ **Feito**: escrita atômica, backup `.bak`, índice ruim guardado como `.corrupt`, órfãos reaparecem. 7 testes em `test/trash_repository_test.dart`. Falta conferir no aparelho. | M |
-| SEC-001 | ~~Reforçar o PIN do Cofre~~ **Feito**: PBKDF2 (100 mil voltas), espera crescente persistente, migração do PIN antigo e PIN opcional de 4, 6 ou 8 dígitos (escolha na criação). Falta conferir a tela no aparelho. Os dados continuam sem criptografia (SEC-002). | M |
-| SEC-003 | ~~Assinatura do release~~ **Feito**: keystore própria criada fora do projeto, `android/key.properties` liberado no git por decisão do titular (o `.jks` continua fora do projeto e ignorado), `FOLIO_REQUIRE_SIGNING=1` exige a chave e o APK release foi verificado com `apksigner` (CN=Folio). **Antes de publicar:** a senha atual é fraca; gere outra keystore com senha forte e faça backup. | P |
+### 1. Falta só você
 
-### 2. Até 4 semanas
+| ID | Tarefa | O que falta | Esforço |
+|---|---|---|---|
+| DOC-003 | LICENSE | Escolher a licença (MIT, Apache-2.0 ou proprietária) | P |
+| SEC-009 | Política de privacidade | Preencher o contato e revisar (permissões já removidas) | P |
+| OPS-002 | CI | Enviar ao GitHub, rodar e criar os secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` | M |
+| SEC-008 | Dependabot e scanner de CVE | Rodar a primeira vez no GitHub | P |
 
-| ID | Tarefa | Esforço |
-|---|---|---|
-| OPS-002 | CI com `flutter analyze`, `flutter test --coverage` e build release do APK: **workflow completo, ainda não executado no GitHub**. Sem os secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` e `KEY_ALIAS` o APK sai assinado com a chave de debug (e o artefato avisa isso) | M |
-| DEBT-003 | ~~Corrigir a migração legada do Cofre~~ **Feito** (move direto, sem passar pela galeria; campo morto `_files` removido) | P |
-| DEBT-004 | ~~`moveImage`: conferir tamanho, limpar cópia parcial, tratar corrida~~ **Feito** (`copyImage` também) | P |
-| SEC-005 | ~~Não cachear miniaturas do Cofre; purgar ao bloquear/excluir~~ **Feito** (`persist: false` no Cofre, `purgeThumbnails` ao bloquear, cache em memória limpo ao sair; 2 testes). Falta conferir no aparelho. | P |
-| SEC-006 | ~~`FLAG_SECURE` no Cofre e re-bloqueio~~ **Feito** (canal nativo em `MainActivity.kt`; Cofre fecha após 10 s fora do app, `vaultRelockAfter`). Falta conferir no aparelho. | P |
-| SEC-007 | ~~Validar nomes na camada de dados e mostrar erro no diálogo~~ **Feito** (`isValidFileName` em `image_file_operations.dart`: recusa vazio, `.`, `..`, `/`, `\`, NUL e mais de 255 bytes; `renameImage` lança `ArgumentError`; o diálogo mostra o erro no campo; também vale para renomear álbum; 2 testes) | P |
-| SEC-008 | Dependabot (`.github/dependabot.yml`) e scanner de CVE OSV-Scanner (`.github/workflows/security.yml`, toda segunda e a cada mudança em `pubspec.lock`): **configurados, ainda não executados no GitHub**. Passa a feito depois da primeira execução | P |
-| SEC-009 | 🟡 **Parcial.** Removidas `ACCESS_MEDIA_LOCATION` e `READ_MEDIA_VISUAL_USER_SELECTED` (nada no código as usa). Mantidas as demais por segurança até testar no aparelho. A política de privacidade segue como rascunho (falta o contato) | P |
-| DEBT-005 | ~~Remover pacotes sem uso~~ **Feito**: `pro_image_editor`, `photo_manager_image_provider`, `cupertino_icons` e `image` (direto) saíram do `pubspec.yaml`; nenhum era importado. | P |
-| DEBT-007 | 🟡 **Parcial.** Limite de 200 MB com evicção das miniaturas mais antigas ao abrir o app (`trimThumbnailCache`, 3 testes). A troca de PNG por JPEG/WebP **não foi feita**: o Flutter só codifica PNG sem o pacote `image` (removido em DEBT-005) | P |
-| DEBT-009 | ~~`applicationId`, descrição e lints~~ **Feito**: `flutter_lints` 6.0.0 e lints extras (`unawaited_futures`, `prefer_final_locals`, `prefer_final_in_for_each`, `always_declare_return_types`, `avoid_print`, `cancel_subscriptions`); 9 avisos corrigidos. | P |
-| UX-005 | Reforçar o aviso de perda do Cofre e o feedback de erro nos diálogos | P |
-| DOC-001 | ~~Reescrever o README~~ **Feito** | P |
-| DOC-003 | ~~CHANGELOG e convenção de commits~~ **Feitos.** Falta o **LICENSE**, que é decisão sua | P |
-| DOC-004 | ~~Scanner de licenças~~ **Feito**: `docs/LICENCAS_DEPENDENCIAS.md` | P |
+### 2. Falta conferir no aparelho
 
-### 3. Em 1 a 3 meses
+DEBT-002, SEC-001, SEC-005, SEC-006, ARQ-006 e UX-001 (TalkBack). Antes de publicar, gerar keystore com senha forte (SEC-003). O teste de integração desinstala o app e apaga o Cofre: use emulador ou aparelho de teste.
+
+### 3. Falta eu fazer (parciais)
+
+| ID | Tarefa | O que falta | Esforço |
+|---|---|---|---|
+| ARQ-001 | Camadas | `domain`/`data`/`shared` já estão limpos; falta as telas usarem use cases em vez de `data` direto (junto com o ARQ-002) | M |
+| DEBT-006 | Favoritos | Sem `exists` por toque já feito; falta o id estável (exige MediaStore nativo e aparelho) | M |
+
+### 4. Médio prazo (1 a 3 meses), pendentes
 
 | ID | Tarefa | Esforço |
 |---|---|---|
 | SEC-002 | Criptografar arquivos e índice do Cofre com chave no Keystore (a correção mais completa de segurança) | G |
 | SEC-004 | Reavaliar a permissão ampla e mover a Lixeira para armazenamento privado | M |
-| ARQ-001 | Remover violações de camada | M |
 | ARQ-002 | Injetar dependências por construtor em vez de `getIt` nas telas | M |
 | ARQ-003 | Migrar o tema para `ThemeExtension`/`Theme.of` e remover o rebuild forçado (origem do bug do fundo claro) | M |
-| ARQ-006 | Notificar o MediaStore em Lixeira/mover/renomear | M |
-| DEBT-006 | Favoritos por id estável, sem `exists` em lote por toque | M |
-| DEBT-008 | Política de retenção da Lixeira | M |
-| OPS-003 | Logging estruturado e crash reporting (com consentimento) | M |
-| UX-001 | Auditoria de acessibilidade | M |
-| DOC-002 | ~~ADRs e diagrama de arquitetura~~ **Feito**: `docs/ARQUITETURA.md` e `docs/adr/` (5 ADRs) | M |
 
-### 4. Longo prazo (3 a 12 meses)
+### 5. Longo prazo (3 a 12 meses), pendentes
 
 | ID | Tarefa | Esforço |
 |---|---|---|

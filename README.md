@@ -53,9 +53,16 @@ lib/
 
 Cada feature segue, quando faz sentido, `data/` (implementações), `domain/` (interfaces e casos de uso) e `presentation/` (telas e widgets). Detalhes e diagrama em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
+## Testes
+
+- `flutter test`: testes unitários (rápidos, no computador).
+- `flutter test integration_test -d <id>`: testes de integração em Android real ou emulador. Veja `integration_test/app_test.dart`.
+
+> **Cuidado:** o teste de integração **desinstala o app** ao terminar, o que apaga o PIN, as preferências e os arquivos do Cofre (armazenamento privado, sem backup). Use emulador ou um aparelho de teste. Se rodar no seu celular, desbloqueie antes as fotos do Cofre.
+
 ## Permissões Android
 
-O app lê mídia (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`) e também usa `MANAGE_EXTERNAL_STORAGE` para varrer pastas e mover arquivos. A Google restringe essa última permissão na Play Store. O motivo e a alternativa estão em [docs/adr/0002-varredura-por-sistema-de-arquivos.md](docs/adr/0002-varredura-por-sistema-de-arquivos.md).
+O app usa `MANAGE_EXTERNAL_STORAGE` para varrer pastas e mover arquivos (em Android 9 e anterior, `READ/WRITE_EXTERNAL_STORAGE`) e `USE_BIOMETRIC` para o Cofre. As permissões `READ_MEDIA_*` foram removidas. A Google restringe essa última permissão na Play Store. O motivo e a alternativa estão em [docs/adr/0002-varredura-por-sistema-de-arquivos.md](docs/adr/0002-varredura-por-sistema-de-arquivos.md).
 
 ## Documentação
 
@@ -81,7 +88,7 @@ O app lê mídia (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`) e também usa `MANAGE
 
 ## Estado atual
 
-Versão `1.0.0+1`, ainda sem publicação. Os pontos em aberto (testes, PIN do Cofre, assinatura de release, entre outros) estão em [docs/PONTUACAO_E_PENDENCIAS.md](docs/PONTUACAO_E_PENDENCIAS.md).
+Versão `1.0.0+1`, ainda sem publicação. Os testes, o PIN do Cofre e a assinatura de release já foram tratados; os pontos em aberto (criptografia do Cofre, CI no GitHub, LICENSE, entre outros) estão em [docs/PONTUACAO_E_PENDENCIAS.md](docs/PONTUACAO_E_PENDENCIAS.md).
 
 ## Licença
 

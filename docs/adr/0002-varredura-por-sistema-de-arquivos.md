@@ -10,7 +10,7 @@ O app precisa listar pastas e mídias, e também mover, copiar, renomear e apaga
 
 - `lib/features/read_device/data/datasources/device_scanner.dart` percorre o armazenamento recursivamente.
 - A permissão central é `MANAGE_EXTERNAL_STORAGE` ("acesso a todos os arquivos"), pedida pelo fluxo em `lib/features/permission/`.
-- O `photo_manager` é usado em um único ponto, para avisar o MediaStore quando um item sai do Cofre.
+- O MediaStore é avisado por um canal nativo próprio (`MediaSync`, `MediaScannerConnection`) a cada mover, copiar, renomear, excluir e bloquear. O `photo_manager` foi removido.
 - O resultado da varredura fica em cache só em memória (`device_repository_impl.dart`).
 
 ## Consequências

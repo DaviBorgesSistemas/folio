@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
-import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
+import 'package:folio/features/folder_images/domain/entities/sort_option.dart';
 import 'package:folio/features/folders/presentation/screens/folders_controller.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/folder_search_field.dart';
 import 'package:folio/features/read_device/domain/entities/permission_denied_exception.dart';

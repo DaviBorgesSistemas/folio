@@ -44,3 +44,7 @@ Exemplo: `fix(trash): não zerar o índice quando a leitura falha`.
 - Estrutura por feature (`data/`, `domain/`, `presentation/`). Ver [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 - Cores vêm de `AppColors`, não de cores literais. Ao criar um widget que desenha com `CustomPaint`, passe o modo de tema ao painter para ele repintar na troca (ver [ADR 0005](docs/adr/0005-tema-por-paleta-estatica.md)).
 - Interfaces em `domain/` levam comentário `///` dizendo o contrato: o que devolvem e quando falham.
+
+## Testes de integração
+
+`flutter test integration_test` desinstala o app ao final e apaga os dados privados dele (PIN, preferências, Cofre). Rode em emulador ou aparelho de teste, nunca com fotos no Cofre.

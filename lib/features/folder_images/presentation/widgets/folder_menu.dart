@@ -1,23 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
+import 'package:folio/features/folder_images/domain/entities/sort_option.dart';
 import 'package:folio/shared/widgets/glass.dart';
-
-enum SortBy {
-  created('Data de criação'),
-  name('Nome'),
-  size('Tamanho'),
-  modified('Última modificação');
-
-  const SortBy(this.label);
-  final String label;
-}
-
-class SortOption {
-  const SortOption(this.by, {required this.ascending});
-
-  final SortBy by;
-  final bool ascending;
-}
 
 enum _MenuAction { select, sort, rename, lock, slideshow, columns }
 

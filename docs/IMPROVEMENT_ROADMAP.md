@@ -1,5 +1,7 @@
 # Roadmap de Melhorias — folio
 
+> **Instantâneo de 2026-12-04.** Este relatório descreve o projeto na data da análise e não é atualizado. O status atual de cada item está em [TECH_DEBT_REGISTER.md](TECH_DEBT_REGISTER.md).
+
 | Campo | Valor |
 |-------|-------|
 | Projeto | folio |

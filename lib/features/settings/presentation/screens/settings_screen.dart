@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:folio/core/di/service_locator.dart';
+import 'package:folio/core/logging/app_log.dart';
 import 'package:folio/core/navigation/fade_route.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/features/settings/data/app_settings.dart';
+import 'package:folio/shared/widgets/folio_snackbar.dart';
 import 'package:folio/shared/widgets/glass.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// Abre as definições. Se a opção do WhatsApp mudou, [onWhatsAppChanged]
 /// roda ao voltar (a lista de pastas precisa ser lida de novo).
@@ -74,10 +77,32 @@ class SettingsScreen extends StatelessWidget {
                   notifier: settings.moveToTrash,
                   onChanged: settings.setMoveToTrash,
                 ),
+                _SettingTile(
+                  icon: Icons.bug_report_outlined,
+                  title: 'Enviar registro de erros',
+                  subtitle: 'Fica só no aparelho; você escolhe se compartilha',
+                  trailing: Icon(Icons.chevron_right, color: AppColors.muted),
+                  onTap: () => _shareLog(context),
+                ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _shareLog(BuildContext context) async {
+    final file = await AppLog.exportFile();
+    if (!context.mounted) return;
+    if (file == null) {
+      showFolioSnackBar(context, 'Nenhum erro registrado');
+      return;
+    }
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path)],
+        subject: 'Registro de erros do Folio',
       ),
     );
   }

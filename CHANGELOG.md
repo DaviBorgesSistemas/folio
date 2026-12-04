@@ -9,7 +9,21 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Cofre: o PIN agora é guardado com PBKDF2-HMAC-SHA256 (100 mil voltas) em vez de um SHA-256 simples. PINs antigos continuam funcionando e são migrados no primeiro acerto. SEC-001.
 - Cofre: depois de 4 erros seguidos, cada novo erro gera espera (30 s, dobrando até 1 h). O contador fica salvo, então reiniciar o app não o zera. A tela mostra a contagem regressiva e bloqueia o teclado.
 
+- Nomes de arquivo e de álbum são validados na camada de dados (sem `/`, `\`, `.`, `..`, vazio ou mais de 255 bytes); o diálogo de nome mostra o erro no campo. SEC-007.
+- Android: removidas as permissões `ACCESS_MEDIA_LOCATION` e `READ_MEDIA_VISUAL_USER_SELECTED`, que nada usava. SEC-009 (parcial).
+
 ### Corrigido
+- Miniaturas de foto em JPEG (qualidade 85) em vez de PNG, ~10x menores; formatos com transparência seguem em PNG. DEBT-007.
+- Definições: "Enviar registro de erros" compartilha o `folio.log` (só se o usuário escolher). OPS-003.
+- Acessibilidade: testes automáticos de alvo de toque (48 dp), rótulos e contraste 4,5:1 nos dois temas. UX-001.
+- Permissões: removidas `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` e `READ_MEDIA_AUDIO` (também as que as bibliotecas traziam, por `tools:node="remove"`) e o pacote `photo_manager`, que só servia para avisar o MediaStore (agora feito pelo `MediaSync`). SEC-009.
+- Acessibilidade: rótulos e papéis para leitores de tela no PIN (teclado e pontos), miniaturas, álbuns, barras de ação e botões de diálogo. UX-001 (parcial).
+- Log local de erros (`AppLog`, `folio.log` no armazenamento privado, 256 KB, sem caminhos de arquivo, nada é enviado). Os `catch` que engoliam erros em silêncio agora registram. OPS-003 (parcial).
+- Lixeira: itens com mais de 30 dias são apagados ao abrir o app (`trashRetention`); a tela avisa. O Cofre não é afetado. DEBT-008.
+- Favoritos: marcar, desmarcar e consultar deixou de conferir o disco arquivo por arquivo (eram 3n `exists` por toque); só `list()` confere, em paralelo. DEBT-006 (parcial).
+- Mover, copiar, renomear (arquivo e álbum), excluir, restaurar e bloquear agora avisam o MediaStore (`MediaScannerConnection`, canal `br.com.dcbsys.folio/media`): a galeria do sistema deixa de listar caminhos que não existem e passa a ver os novos. ARQ-006. Falta conferir no aparelho.
+- Excluir, restaurar, desfazer, bloquear e desbloquear agora avisam quando falham, em vez de não fazer nada. UX-005.
+- Cache de miniaturas em disco limitado a 200 MB, com limpeza das mais antigas ao abrir o app. DEBT-007 (parcial).
 - Lixeira e Cofre: um erro de leitura do índice não o zera mais. A escrita é atômica, há cópia `.bak`, índice ilegível é guardado como `.corrupt`, e arquivos que ficaram sem registro reaparecem na lista (restauram em `Pictures/Recuperados`). DEBT-002.
 - Cofre: a migração da versão antiga move direto da pasta antiga para a nova. Antes, o arquivo voltava à galeria e podia ser movido o arquivo errado se o nome estivesse ocupado. DEBT-003.
 - Mover e copiar imagens: confere o tamanho da cópia antes de apagar a origem, remove cópia parcial em caso de erro e reserva o nome de destino de forma exclusiva (sem corrida). DEBT-004.
@@ -17,6 +31,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Tema claro: quadrados de capa vazia e círculo do coração dos Favoritos com pouco contraste.
 
 ### Alterado
+- Camadas: `SortBy`/`SortOption` foram para `folder_images/domain/entities` e as funções de tipo de mídia (`isVideoPath`…) para `core/utils/media_type.dart`, para `domain`, `data` e `shared` não dependerem de `presentation`. ARQ-001 (parcial).
 - Tema claro: fundo lavanda com brilhos violeta, rosa e verde-água, baseado na paleta do tema escuro.
 
 ### Infraestrutura
@@ -24,7 +39,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Dependabot para pub, Gradle e as ações do CI (`.github/dependabot.yml`). SEC-008.
 
 ### Testes
-- Primeiros testes (55 casos): `test/favorites_repository_test.dart` e `test/folders_controller_test.dart` (restaurados; o do controller foi reescrito para a API atual e ganhou remoção, restauração, `reconcile` e álbuns criados), `test/trash_repository_test.dart` (Lixeira, índice corrompido, backup, órfãos, migração), `test/image_file_operations_test.dart` (mover, copiar, renomear) e `test/vault_pin_test.dart` (PBKDF2 com vetores oficiais, espera por erros, migração do PIN).
+- `integration_test/app_test.dart` (6 casos, em Android real): canais nativos, mover/copiar/renomear, Lixeira e abertura do app. Desinstala o app ao terminar; veja o aviso no README.
+- 70 testes no total. Primeiros testes (55 casos): `test/favorites_repository_test.dart` e `test/folders_controller_test.dart` (restaurados; o do controller foi reescrito para a API atual e ganhou remoção, restauração, `reconcile` e álbuns criados), `test/trash_repository_test.dart` (Lixeira, índice corrompido, backup, órfãos, migração), `test/image_file_operations_test.dart` (mover, copiar, renomear) e `test/vault_pin_test.dart` (PBKDF2 com vetores oficiais, espera por erros, migração do PIN).
 
 ### Documentação
 - README reescrito (requisitos, como rodar, estrutura, permissões).

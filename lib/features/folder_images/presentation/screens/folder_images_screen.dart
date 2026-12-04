@@ -1,9 +1,14 @@
 import 'package:folio/shared/widgets/shimmer_box.dart';
+import 'package:folio/features/folder_images/domain/entities/sort_option.dart';
+import 'package:folio/core/utils/media_type.dart';
+import 'package:folio/core/logging/app_log.dart';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:folio/shared/media/media_image.dart';
 import 'package:folio/core/di/service_locator.dart';
+import 'package:folio/core/platform/media_sync.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
 import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
@@ -18,7 +23,6 @@ import 'package:folio/features/viewer/presentation/screens/image_viewer_screen.d
 import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
 import 'package:folio/features/folder_images/presentation/widgets/selection_bar.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/photos_loading.dart';
-import 'package:folio/features/read_device/data/datasources/device_scanner.dart';
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
 import 'package:folio/shared/widgets/delete_sheet.dart';
@@ -297,7 +301,8 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
             ? await moveImage(path, dest.path)
             : await copyImage(path, dest.path);
       }
-    } catch (_) {
+    } catch (e, s) {
+      AppLog.error('folder_images_screen', e, s);
       if (mounted) _showMessage('Não foi possível concluir a operação');
     }
     if (!mounted || done.isEmpty) return;
@@ -341,7 +346,8 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
     }
     try {
       await Directory(_row.path).rename(target);
-    } catch (_) {
+    } catch (e, s) {
+      AppLog.error('folder_images_screen', e, s);
       if (mounted) _showMessage('Não foi possível renomear a pasta');
       return;
     }
@@ -372,6 +378,7 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
           ),
       ];
     });
+    unawaited(MediaSync.scan([...oldImages, ...moved.values]));
     widget.listener?.onRemoved?.call(oldImages);
     widget.listener?.onRestored?.call(moved.values);
     await _carryFavorites(moved);
@@ -452,9 +459,12 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
     final choice = await showDeleteSheet(context);
     if (choice == null || !mounted) return;
     final permanent = choice == DeleteChoice.permanent;
-    final moved = await _trash.moveToTrash(selected.toList());
-    if (permanent) await _trash.deleteForever(moved);
-    if (!mounted) return;
+    final moved = await runOrWarn(context, () async {
+      final moved = await _trash.moveToTrash(selected.toList());
+      if (permanent) await _trash.deleteForever(moved);
+      return moved;
+    }, 'Não foi possível excluir');
+    if (moved == null || !mounted) return;
     final gone = {for (final entry in moved) entry.originalPath};
     setState(() {
       _images = _images?.where((image) => !gone.contains(image.path)).toList();
@@ -472,7 +482,13 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
       message,
       actionLabel: 'Desfazer',
       onAction: () async {
-        await _trash.restore(moved);
+        if (!mounted) return;
+        final ok = await tryOrWarn(
+          context,
+          () => _trash.restore(moved),
+          'Não foi possível desfazer',
+        );
+        if (!ok) return;
         widget.listener?.onRestored?.call(gone);
         await _load();
       },
@@ -751,48 +767,59 @@ class _ImageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      image: true,
+      button: true,
+      selected: isSelected,
+      label:
+          '${label ?? path.substring(path.lastIndexOf('/') + 1)}'
+          '${isFavorite ? ', favorita' : ''}',
       onTap: onTap,
       onLongPress: onLongPress,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Opacity(
-              opacity: isSelected ? 0.6 : 1,
-              child: Hero(
-                tag: imageHeroTag(path),
-                child: Image(
-                  image: mediaImage(path, cacheWidth: decodeWidth),
-                  frameBuilder: thumbFrameBuilder,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) =>
-                      ColoredBox(color: Colors.white.withValues(alpha: 0.06)),
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Opacity(
+                opacity: isSelected ? 0.6 : 1,
+                child: Hero(
+                  tag: imageHeroTag(path),
+                  child: Image(
+                    image: mediaImage(path, cacheWidth: decodeWidth),
+                    frameBuilder: thumbFrameBuilder,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        ColoredBox(color: Colors.white.withValues(alpha: 0.06)),
+                  ),
                 ),
               ),
-            ),
-            if (label != null)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: _NameLabel(label!, highlight),
-              ),
-            if (isSelecting)
-              Positioned(left: 8, top: 8, child: SelectCircle(isSelected)),
-            if (isFavorite)
-              Positioned(
-                right: 8,
-                bottom: 8,
-                child: Icon(
-                  Icons.favorite,
-                  size: 18,
-                  color: AppColors.accent,
-                  shadows: [Shadow(blurRadius: 4, color: Color(0xA6000000))],
+              if (label != null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: _NameLabel(label!, highlight),
                 ),
-              ),
-          ],
+              if (isSelecting)
+                Positioned(left: 8, top: 8, child: SelectCircle(isSelected)),
+              if (isFavorite)
+                Positioned(
+                  right: 8,
+                  bottom: 8,
+                  child: Icon(
+                    Icons.favorite,
+                    size: 18,
+                    color: AppColors.accent,
+                    shadows: [Shadow(blurRadius: 4, color: Color(0xA6000000))],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:folio/core/logging/app_log.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -83,7 +84,8 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
       );
       final frame = await codec.getNextFrame();
       if (mounted) setState(() => _image = frame.image);
-    } catch (_) {
+    } catch (e, s) {
+      AppLog.error('image_editor_screen', e, s);
       if (mounted) setState(() => _failed = true);
     }
   }
@@ -212,7 +214,8 @@ class _ImageEditorScreenState extends State<ImageEditorScreen> {
       final target = _freePath();
       await File(target).writeAsBytes(data.buffer.asUint8List(), flush: true);
       if (mounted) Navigator.of(context).pop(target);
-    } catch (_) {
+    } catch (e, s) {
+      AppLog.error('image_editor_screen', e, s);
       if (!mounted) return;
       setState(() {
         _saving = false;

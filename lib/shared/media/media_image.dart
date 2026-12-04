@@ -1,8 +1,11 @@
+import 'dart:typed_data';
 import 'dart:io';
+import 'package:folio/core/utils/media_type.dart';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/painting.dart';
-import 'package:folio/features/read_device/data/datasources/device_scanner.dart';
+import 'package:image/image.dart' as img;
 import 'package:video_thumbnail/video_thumbnail.dart';
 
 /// Miniatura de foto (o próprio arquivo) ou de vídeo (quadro extraído).
@@ -73,6 +76,24 @@ Future<void> trimThumbnailCache({
   }
 }
 
+bool _mayHaveAlpha(String path) {
+  final dot = path.lastIndexOf('.');
+  final ext = dot < 0 ? '' : path.substring(dot + 1).toLowerCase();
+  return const {'png', 'webp', 'gif', 'heic', 'heif', 'bmp'}.contains(ext);
+}
+
+/// Roda em outro isolate: codifica RGBA em JPEG (qualidade 85).
+Uint8List _encodeJpeg((Uint8List, int, int) args) {
+  final (rgba, width, height) = args;
+  final image = img.Image.fromBytes(
+    width: width,
+    height: height,
+    bytes: rgba.buffer,
+    numChannels: 4,
+  );
+  return Uint8List.fromList(img.encodeJpg(image, quality: 85));
+}
+
 // Larguras fixas: evita uma miniatura em disco para cada tamanho de coluna.
 int _bucket(int width) {
   for (final size in const [200, 360, 540, 800]) {
@@ -128,8 +149,12 @@ class _DiskThumbnail extends ImageProvider<_DiskThumbnail> {
     _DiskThumbnail key,
     ImageDecoderCallback decode,
   ) async {
+    // JPEG é ~10x menor que PNG para foto. Formatos que podem ter
+    // transparência continuam em PNG.
+    final asPng = _mayHaveAlpha(key.path);
     final cached = File(
-      '${_thumbDir.path}/${_hash(key.path)}_${_hash('${key.stamp}|${key.width}')}.png',
+      '${_thumbDir.path}/${_hash(key.path)}_${_hash('${key.stamp}|${key.width}')}'
+      '.${asPng ? 'png' : 'jpg'}',
     );
     try {
       if (await cached.exists()) {
@@ -149,13 +174,23 @@ class _DiskThumbnail extends ImageProvider<_DiskThumbnail> {
     );
     if (codec.frameCount != 1) return codec; // GIF animado: sem cache.
 
-    // Reaproveita o quadro já reduzido: grava o PNG e devolve ele mesmo.
+    // Reaproveita o quadro já reduzido: grava a miniatura e devolve ela mesma.
     final frame = await codec.getNextFrame();
-    final data = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+    final thumbW = frame.image.width;
+    final thumbH = frame.image.height;
+    final data = asPng
+        ? await frame.image.toByteData(format: ui.ImageByteFormat.png)
+        : await frame.image.toByteData(format: ui.ImageByteFormat.rawRgba);
     frame.image.dispose();
     codec.dispose();
     if (data == null) throw StateError('Sem miniatura para $path');
-    final bytes = data.buffer.asUint8List();
+    final bytes = asPng
+        ? data.buffer.asUint8List()
+        : await compute(_encodeJpeg, (
+            data.buffer.asUint8List(),
+            thumbW,
+            thumbH,
+          ));
     try {
       await _thumbDir.create(recursive: true);
       await cached.writeAsBytes(bytes);

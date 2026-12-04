@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:folio/core/utils/media_type.dart';
+import 'package:folio/core/logging/app_log.dart';
 import 'package:folio/core/platform/secure_screen.dart';
 import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/core/navigation/fade_route.dart';
@@ -6,7 +8,6 @@ import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/core/utils/format.dart';
 import 'package:folio/features/folders/domain/entities/library_listener.dart';
 import 'package:folio/features/folders/presentation/screens/widgets/photos_loading.dart';
-import 'package:folio/features/read_device/data/datasources/device_scanner.dart';
 import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
 import 'package:folio/features/vault/domain/repositories/vault_repository.dart';
 import 'package:folio/features/vault/presentation/screens/vault_pin_screen.dart';
@@ -113,7 +114,14 @@ class _VaultScreenState extends State<VaultScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _load() async {
-    final entries = await _vault.list();
+    List<TrashEntry> entries;
+    try {
+      entries = await _vault.list();
+    } catch (e, s) {
+      AppLog.error('vault_screen', e, s);
+      entries = const [];
+      if (mounted) showFolioSnackBar(context, 'Não foi possível abrir o Cofre');
+    }
     if (!mounted) return;
     setState(() {
       _entries = entries;
@@ -131,7 +139,15 @@ class _VaultScreenState extends State<VaultScreen> with WidgetsBindingObserver {
 
   Future<void> _unlock(List<TrashEntry> entries) async {
     if (entries.isEmpty) return;
-    await _vault.unlock(entries);
+    try {
+      await _vault.unlock(entries);
+    } catch (e, s) {
+      AppLog.error('vault_screen', e, s);
+      if (mounted) {
+        showFolioSnackBar(context, 'Não foi possível desbloquear');
+      }
+      return;
+    }
     widget.listener?.onRestored?.call([
       for (final entry in entries) entry.originalPath,
     ]);

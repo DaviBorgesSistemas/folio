@@ -60,4 +60,13 @@ void main() {
       expect(prefs.getStringList('favorite_paths'), [kept]);
     },
   );
+
+  test('toggle e isFavorite não dependem de o arquivo existir', () async {
+    final path = createFile('a.jpg');
+    await repository.add(path);
+    File(path).deleteSync();
+
+    expect(await repository.isFavorite(path), isTrue);
+    expect(await repository.toggle(path), isFalse);
+  });
 }

@@ -156,4 +156,20 @@ void main() {
     expect(File(moved.single.trashPath).existsSync(), isFalse);
     expect(await repo.list(), isEmpty);
   });
+
+  test('purgeOlderThan apaga só o que passou da retenção', () async {
+    final old = await photo('velha.jpg');
+    final fresh = await photo('nova.jpg');
+    final movedOld = (await repo.moveToTrash([old])).single;
+    await repo.moveToTrash([fresh]);
+
+    // Zero de retenção apaga tudo que já está lá; 1 dia não apaga nada.
+    expect(await repo.purgeOlderThan(const Duration(days: 1)), 0);
+    expect((await repo.list()).length, 2);
+
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(await repo.purgeOlderThan(Duration.zero), 2);
+    expect(await repo.list(), isEmpty);
+    expect(File(movedOld.trashPath).existsSync(), isFalse);
+  });
 }

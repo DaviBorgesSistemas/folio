@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:folio/core/logging/app_log.dart';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
@@ -6,7 +7,6 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:folio/features/vault/data/pin_security.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:photo_manager/photo_manager.dart';
 import 'package:folio/features/trash/data/repositories/trash_repository_impl.dart';
 import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
 import 'package:folio/shared/media/media_image.dart';
@@ -39,15 +39,7 @@ class VaultRepositoryImpl implements VaultRepository {
     final legacy = TrashRepositoryImpl(folder: _legacyFolder);
     // Move direto da pasta antiga para a nova: o arquivo não volta à galeria
     // nem é renomeado no caminho.
-    if (await repo.importFrom(legacy) > 0) await _forgetInMediaStore();
-  }
-
-  /// Mover o arquivo não avisa o Android: a galeria do sistema e outros apps
-  /// ainda listariam a imagem antiga. Limpa do MediaStore o que não existe.
-  Future<void> _forgetInMediaStore() async {
-    try {
-      await PhotoManager.editor.android.removeAllNoExistsAsset();
-    } catch (_) {}
+    await repo.importFrom(legacy);
   }
 
   static const _pinHashKey = 'vault_pin_hash';
@@ -184,11 +176,12 @@ class VaultRepositoryImpl implements VaultRepository {
   Future<List<TrashEntry>> lock(List<String> paths) async {
     final moved = await (await _repo()).moveToTrash(paths);
     if (moved.isNotEmpty) {
-      await _forgetInMediaStore();
       // As miniaturas da galeria guardam a foto fora do Cofre.
       try {
         await purgeThumbnails([for (final e in moved) e.originalPath]);
-      } catch (_) {}
+      } catch (e, s) {
+        AppLog.error('vault_repository_impl', e, s);
+      }
     }
     return moved;
   }

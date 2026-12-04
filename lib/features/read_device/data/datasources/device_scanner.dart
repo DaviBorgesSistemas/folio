@@ -1,31 +1,12 @@
 import 'dart:io';
+import 'package:folio/core/logging/app_log.dart';
+import 'package:folio/core/utils/media_type.dart';
 import 'dart:math';
 
 import 'package:folio/features/read_device/domain/entities/scan_models.dart';
 
 const _storageRoot = '/storage/emulated/0';
 const _androidDataFolderName = 'Android';
-const _imageExtensions = {
-  'jpg',
-  'jpeg',
-  'png',
-  'gif',
-  'webp',
-  'bmp',
-  'heic',
-  'heif',
-};
-const _videoExtensions = {
-  'mp4',
-  'mkv',
-  'mov',
-  'avi',
-  'webm',
-  '3gp',
-  'm4v',
-  'mpeg',
-  'mpg',
-};
 const _emptyFoldersPerProgressUpdate = 25;
 const _maxCoversPerFolder = 4;
 const _statBatchSize = 64;
@@ -162,23 +143,11 @@ List<_DatedImage> _keepNewest(List<_DatedImage> images) {
 Future<_DatedImage> _dated(File image) async {
   try {
     return (path: image.path, modified: (await image.stat()).modified);
-  } catch (_) {
+  } catch (e, s) {
+    AppLog.error('device_scanner', e, s);
     return (path: image.path, modified: _unknownDate);
   }
 }
-
-String _extensionOf(String path) {
-  final dotIndex = path.lastIndexOf('.');
-  if (dotIndex < 0) return '';
-  return path.substring(dotIndex + 1).toLowerCase();
-}
-
-bool isImagePath(String path) => _imageExtensions.contains(_extensionOf(path));
-
-bool isVideoPath(String path) => _videoExtensions.contains(_extensionOf(path));
-
-/// Foto ou vídeo: tudo que o app lista.
-bool isMediaPath(String path) => isImagePath(path) || isVideoPath(path);
 
 /// Pastas públicas do WhatsApp ("WhatsApp", "WhatsApp Images"…): só entram
 /// quando o usuário liga a opção, e mesmo assim sem stickers e afins.

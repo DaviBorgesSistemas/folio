@@ -4,7 +4,7 @@ Verificação feita em 2026-12-04 lendo o arquivo `LICENSE` de cada pacote insta
 
 ## Resultado
 
-118 pacotes no total (diretos e transitivos), sem contar o próprio `folio`. **A contagem é de antes da remoção de `pro_image_editor`, `photo_manager_image_provider`, `cupertino_icons` e do `image` como dependência direta (DEBT-005)**; hoje o `pubspec.lock` tem menos pacotes e a tabela abaixo não foi refeita. Rode a verificação de novo antes de publicar:
+118 pacotes no total (diretos e transitivos), sem contar o próprio `folio`. **A contagem é de antes da remoção de `pro_image_editor`, `photo_manager_image_provider`, `cupertino_icons` e do `photo_manager` (SEC-009)**. O `image` voltou como dependência direta, fixo em 4.8.0 (DEBT-007), e o `integration_test` entrou nas dependências de desenvolvimento. Hoje o `pubspec.lock` tem menos pacotes e a tabela abaixo não foi refeita. Rode a verificação de novo antes de publicar:
 
 | Licença | Pacotes |
 |---|---|
@@ -28,7 +28,6 @@ Nenhum pacote com GPL, LGPL, AGPL ou MPL. Todas as licenças encontradas são pe
 | `path_provider` | 2.1.5 | BSD-3-Clause |
 | `pdf` | 3.12.0 | Apache-2.0 |
 | `permission_handler` | 12.0.3 | MIT |
-| `photo_manager` | 3.12.0 | Apache-2.0 |
 | `printing` | 5.14.3 | Apache-2.0 |
 | `share_plus` | 12.0.2 | BSD-3-Clause |
 | `shared_preferences` | 2.5.5 | BSD-3-Clause |

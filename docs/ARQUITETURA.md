@@ -20,10 +20,10 @@ flowchart TD
   IF -. implementada por .-> IMPL[data: repositórios e datasources]
   IMPL --> FS[(Sistema de arquivos)]
   IMPL --> SP[(shared_preferences)]
-  IMPL --> PM[photo_manager: 1 chamada]
+  IMPL --> MS[canal nativo MediaSync: avisa o MediaStore]
 ```
 
-Hoje há desvios desse desenho (telas que chamam `data` direto). Eles estão listados em ARQ-001 na revisão arquitetural.
+Hoje há desvios desse desenho (telas que chamam `data` direto; `domain`, `data` e `shared` já não importam `presentation`). Fora das camadas, `core/logging/app_log.dart` registra erros em `folio.log` e `core/platform/` guarda os canais nativos (`SecureScreen`, `MediaSync`). Eles estão listados em ARQ-001 na revisão arquitetural.
 
 ## Features
 

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:folio/core/logging/app_log.dart';
 
 import 'package:flutter/material.dart';
 import 'package:folio/core/navigation/fade_route.dart';
@@ -30,7 +31,8 @@ Future<void> createAlbumFlow(
   }
   try {
     await dir.create(recursive: true);
-  } catch (_) {
+  } catch (e, s) {
+    AppLog.error('create_album_flow', e, s);
     if (context.mounted) {
       AppSnackBar.show(
         context,

@@ -1,4 +1,5 @@
 import 'package:folio/shared/widgets/shimmer_box.dart';
+import 'package:folio/core/logging/app_log.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/core/theme/app_colors.dart';
 import 'package:folio/features/folder_images/data/folder_images_loader.dart';
@@ -87,7 +88,9 @@ class _ImportImagesScreenState extends State<ImportImagesScreen> {
       try {
         await copyImage(path, widget.target.path);
         done++;
-      } catch (_) {}
+      } catch (e, s) {
+        AppLog.error('import_images_screen', e, s);
+      }
     }
     if (!mounted) return;
     if (done < _selected.length) {

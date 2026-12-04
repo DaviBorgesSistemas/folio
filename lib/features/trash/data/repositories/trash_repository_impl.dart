@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'package:folio/core/logging/app_log.dart';
 import 'dart:io';
 
+import 'package:folio/core/platform/media_sync.dart';
 import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
 
 const _indexName = '.index.json';
@@ -48,7 +50,8 @@ class TrashRepositoryImpl implements TrashRepository {
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is! Map) return null;
       return Map<String, dynamic>.from(decoded);
-    } catch (_) {
+    } catch (e, s) {
+      AppLog.error('trash_repository_impl', e, s);
       return null;
     }
   }
@@ -63,7 +66,9 @@ class TrashRepositoryImpl implements TrashRepository {
       if (await _indexFile.exists()) {
         await _indexFile.rename('$folder/$_corruptName');
       }
-    } catch (_) {}
+    } catch (e, s) {
+      AppLog.error('trash_repository_impl', e, s);
+    }
     return {};
   }
 
@@ -157,7 +162,9 @@ class TrashRepositoryImpl implements TrashRepository {
         if (await _move(entry.trashPath, target)) {
           index.remove(entry.trashPath);
         }
-      } catch (_) {}
+      } catch (e, s) {
+        AppLog.error('trash_repository_impl', e, s);
+      }
     }
     await _writeIndex(index);
   }
@@ -196,6 +203,12 @@ class TrashRepositoryImpl implements TrashRepository {
   /// Renomeia; se for outro volume (ex.: armazenamento privado do app),
   /// copia e só apaga a origem depois de conferir o tamanho.
   Future<bool> _move(String from, String to) async {
+    final ok = await _moveFile(from, to);
+    if (ok) await MediaSync.scan([from, to]);
+    return ok;
+  }
+
+  Future<bool> _moveFile(String from, String to) async {
     try {
       await File(from).rename(to);
       return true;
@@ -209,7 +222,8 @@ class TrashRepositoryImpl implements TrashRepository {
         }
         await source.delete();
         return true;
-      } catch (_) {
+      } catch (e, s) {
+        AppLog.error('trash_repository_impl', e, s);
         return false;
       }
     }
@@ -228,12 +242,25 @@ class TrashRepositoryImpl implements TrashRepository {
   }
 
   @override
+  Future<int> purgeOlderThan(Duration age) async {
+    final limit = DateTime.now().subtract(age);
+    final old = [
+      for (final entry in await list())
+        if (entry.deletedAt.isBefore(limit)) entry,
+    ];
+    if (old.isNotEmpty) await deleteForever(old);
+    return old.length;
+  }
+
+  @override
   Future<void> deleteForever(List<TrashEntry> entries) async {
     final index = await _readIndex();
     for (final entry in entries) {
       try {
         await File(entry.trashPath).delete();
-      } catch (_) {}
+      } catch (e, s) {
+        AppLog.error('trash_repository_impl', e, s);
+      }
       index.remove(entry.trashPath);
     }
     await _writeIndex(index);

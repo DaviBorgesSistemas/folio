@@ -1,5 +1,8 @@
 import 'dart:convert';
+import 'package:folio/core/logging/app_log.dart';
 import 'dart:io';
+
+import 'package:folio/core/platform/media_sync.dart';
 
 String _dirOf(String path) => path.substring(0, path.lastIndexOf('/'));
 
@@ -31,7 +34,8 @@ Future<void> _copyChecked(String from, String to) async {
     if (await File(to).length() != await File(from).length()) {
       throw FileSystemException('A cópia saiu com tamanho diferente', to);
     }
-  } catch (_) {
+  } catch (e, s) {
+    AppLog.error('image_file_operations', e, s);
     await _deleteQuietly(to);
     rethrow;
   }
@@ -40,7 +44,9 @@ Future<void> _copyChecked(String from, String to) async {
 Future<void> _deleteQuietly(String path) async {
   try {
     await File(path).delete();
-  } catch (_) {}
+  } catch (e, s) {
+    AppLog.error('image_file_operations', e, s);
+  }
 }
 
 /// Copia a imagem para a pasta [destDir] e devolve o novo caminho.
@@ -48,6 +54,7 @@ Future<String> copyImage(String path, String destDir) async {
   await Directory(destDir).create(recursive: true);
   final target = await _reservePath(destDir, _nameOf(path));
   await _copyChecked(path, target);
+  await MediaSync.scan([target]);
   return target;
 }
 
@@ -64,12 +71,14 @@ Future<String> moveImage(String path, String destDir) async {
       await _copyChecked(path, target);
       await File(path).delete();
     }
-  } catch (_) {
+  } catch (e, s) {
+    AppLog.error('image_file_operations', e, s);
     // `_copyChecked` já limpa a cópia; aqui cobre o resto (inclusive a reserva
     // vazia, se nada foi escrito). A origem só é tocada depois da conferência.
     if (File(path).existsSync()) await _deleteQuietly(target);
     rethrow;
   }
+  await MediaSync.scan([path, target]);
   return target;
 }
 
@@ -92,5 +101,6 @@ Future<String?> renameImage(String path, String newName) async {
   if (target == path) return path;
   if (File(target).existsSync()) return null;
   await File(path).rename(target);
+  await MediaSync.scan([path, target]);
   return target;
 }

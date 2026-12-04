@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:folio/core/utils/media_type.dart';
+import 'package:folio/core/logging/app_log.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -23,7 +25,6 @@ import 'package:folio/features/vault/domain/repositories/vault_repository.dart';
 import 'package:folio/features/vault/presentation/screens/vault_screen.dart';
 import 'package:folio/features/viewer/presentation/widgets/image_info_sheet.dart';
 import 'package:folio/features/viewer/presentation/widgets/viewer_action_bar.dart';
-import 'package:folio/features/read_device/data/datasources/device_scanner.dart';
 import 'package:folio/features/viewer/presentation/widgets/video_page.dart';
 import 'package:folio/features/viewer/presentation/widgets/zoomable_image.dart';
 import 'package:folio/shared/widgets/delete_sheet.dart';
@@ -188,9 +189,16 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
     final choice = await showDeleteSheet(context);
     if (choice == null || !mounted) return;
     final permanent = choice == DeleteChoice.permanent;
-    final moved = await _trash.moveToTrash([image.path]);
-    if (permanent) await _trash.deleteForever(moved);
-    if (!mounted || moved.isEmpty) return;
+    final moved = await runOrWarn(context, () async {
+      final moved = await _trash.moveToTrash([image.path]);
+      if (permanent) await _trash.deleteForever(moved);
+      return moved;
+    }, 'Não foi possível excluir');
+    if (moved == null || !mounted) return;
+    if (moved.isEmpty) {
+      showFolioSnackBar(context, 'Não foi possível excluir');
+      return;
+    }
     widget.onRemoved?.call(moved);
     if (_images.length == 1) {
       Navigator.of(context).pop();
@@ -211,7 +219,13 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
       'Imagem excluída',
       actionLabel: 'Desfazer',
       onAction: () async {
-        await _trash.restore(moved);
+        if (!mounted) return;
+        final ok = await tryOrWarn(
+          context,
+          () => _trash.restore(moved),
+          'Não foi possível desfazer',
+        );
+        if (!ok) return;
         widget.onRestored?.call(moved);
         if (!mounted) return;
         setState(() {
@@ -228,8 +242,18 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
     final image = _current;
     final position = _index;
     if (!await ensureVaultPin(context) || !mounted) return;
-    final moved = await _vault.lock([image.path]);
-    if (!mounted || moved.isEmpty) return;
+    List<TrashEntry> moved;
+    try {
+      moved = await _vault.lock([image.path]);
+    } catch (e, s) {
+      AppLog.error('image_viewer_screen', e, s);
+      moved = const [];
+    }
+    if (!mounted) return;
+    if (moved.isEmpty) {
+      showFolioSnackBar(context, 'Não foi possível mover para o Cofre');
+      return;
+    }
     widget.onRemoved?.call(moved);
     if (_images.length == 1) {
       Navigator.of(context).pop();
@@ -246,7 +270,15 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
       'Movida para o Cofre',
       actionLabel: 'Desfazer',
       onAction: () async {
-        await _vault.unlock(moved);
+        try {
+          await _vault.unlock(moved);
+        } catch (e, s) {
+          AppLog.error('image_viewer_screen', e, s);
+          if (mounted) {
+            showFolioSnackBar(context, 'Não foi possível desfazer');
+          }
+          return;
+        }
         widget.onRestored?.call(moved);
         if (!mounted) return;
         setState(() {
@@ -365,7 +397,8 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
         name: path.split('/').last,
         onLayout: (_) => doc.save(),
       );
-    } catch (_) {
+    } catch (e, s) {
+      AppLog.error('image_viewer_screen', e, s);
       if (mounted) showFolioSnackBar(context, 'Não foi possível imprimir');
     }
   }
@@ -432,7 +465,8 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
       target = move
           ? await moveImage(image.path, dest.path)
           : await copyImage(image.path, dest.path);
-    } catch (_) {
+    } catch (e, s) {
+      AppLog.error('image_viewer_screen', e, s);
       if (mounted) {
         showFolioSnackBar(context, 'Não foi possível concluir a operação');
       }

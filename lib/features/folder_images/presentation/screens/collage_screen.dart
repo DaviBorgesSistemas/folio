@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:folio/core/logging/app_log.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -40,7 +41,8 @@ class _CollageScreenState extends State<CollageScreen> {
       final file = File('${widget.saveDir}/Colagem_$stamp.png');
       await file.writeAsBytes(data!.buffer.asUint8List());
       if (mounted) Navigator.of(context).pop(file.path);
-    } catch (_) {
+    } catch (e, s) {
+      AppLog.error('collage_screen', e, s);
       if (!mounted) return;
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(

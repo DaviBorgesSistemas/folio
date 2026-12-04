@@ -1,5 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:folio/core/logging/app_log.dart';
 import 'package:folio/core/theme/app_colors.dart';
+
+/// Roda [action]; se lançar, mostra [errorMessage] e devolve null.
+/// Para operações de arquivo, que podem falhar (espaço, permissão, corrida).
+Future<T?> runOrWarn<T>(
+  BuildContext context,
+  Future<T> Function() action,
+  String errorMessage,
+) async {
+  try {
+    return await action();
+  } catch (e, s) {
+    AppLog.error('folio_snackbar', e, s);
+    if (context.mounted) showFolioSnackBar(context, errorMessage);
+    return null;
+  }
+}
+
+/// Como [runOrWarn] para ações sem retorno: devolve `false` se falhou.
+Future<bool> tryOrWarn(
+  BuildContext context,
+  Future<void> Function() action,
+  String errorMessage,
+) async =>
+    await runOrWarn<bool>(context, () async {
+      await action();
+      return true;
+    }, errorMessage) ??
+    false;
 
 /// Aviso no padrão do design: pílula de 48px, flutuante, 24px acima da base.
 void showFolioSnackBar(

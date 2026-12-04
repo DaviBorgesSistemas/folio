@@ -57,19 +57,25 @@ class _Action extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
         onTap: () => onTap(context),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 4,
-          children: [
-            Icon(icon, size: 24, color: color),
-            Text(
-              label,
-              maxLines: 1,
-              style: TextStyle(fontSize: 11, color: color),
-            ),
-          ],
+        child: InkWell(
+          onTap: () => onTap(context),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 4,
+            children: [
+              Icon(icon, size: 24, color: color),
+              Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(fontSize: 11, color: color),
+              ),
+            ],
+          ),
         ),
       ),
     );
