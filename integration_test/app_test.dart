@@ -16,8 +16,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folio/app.dart';
+import 'package:folio/core/logging/app_log.dart';
 import 'package:folio/core/di/service_locator.dart';
+import 'package:folio/features/favorites/data/repositories/favorites_repository_impl.dart';
 import 'package:folio/features/folder_images/data/image_file_operations.dart';
+import 'package:folio/features/vault/data/vault_repository_impl.dart';
+import 'package:folio/shared/media/media_image.dart';
+import 'package:image/image.dart' as img;
+import 'dart:async';
 import 'package:folio/features/trash/data/repositories/trash_repository_impl.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -121,6 +127,127 @@ void main() {
       final listed = await trash.list();
       expect(listed, hasLength(1), reason: 'órfão reaparece na lista');
       expect(File(moved.trashPath).existsSync(), isTrue);
+    });
+  });
+
+  group('Cofre e PIN com o código real no aparelho', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    testWidgets('PIN com 100 mil voltas: salva, confere e recusa o errado', (
+      tester,
+    ) async {
+      final vault = VaultRepositoryImpl(
+        vaultFolder: '${root.path}/cofre',
+        legacyFolder: '${root.path}/nao_existe',
+      );
+      expect(await vault.hasPin(), isFalse);
+
+      final watch = Stopwatch()..start();
+      await vault.setPin('2580');
+      expect(await vault.hasPin(), isTrue);
+      expect((await vault.verifyPin('2580')).isOk, isTrue);
+      watch.stop();
+      // O hash é lento de propósito, mas não pode travar o uso.
+      expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
+
+      final wrong = await vault.verifyPin('0000');
+      expect(wrong.isOk, isFalse);
+    });
+
+    testWidgets('bloquear leva a foto ao Cofre e desbloquear devolve', (
+      tester,
+    ) async {
+      final vault = VaultRepositoryImpl(
+        vaultFolder: '${root.path}/cofre',
+        legacyFolder: '${root.path}/nao_existe',
+      );
+      final path = await photo('${root.path}/galeria', 'segredo.jpg');
+
+      final locked = await vault.lock([path]);
+      expect(locked, hasLength(1));
+      expect(File(path).existsSync(), isFalse);
+      expect(await vault.list(), hasLength(1));
+      expect(File(locked.single.trashPath).existsSync(), isTrue);
+
+      await vault.unlock(locked);
+      expect(File(path).existsSync(), isTrue);
+      expect(await vault.list(), isEmpty);
+    });
+  });
+
+  group('recursos novos', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    testWidgets('favoritos: alternar não depende do arquivo existir', (
+      tester,
+    ) async {
+      final repo = FavoritesRepositoryImpl();
+      final path = await photo('${root.path}/f', 'a.jpg');
+      expect(await repo.toggle(path), isTrue);
+      File(path).deleteSync();
+      expect(await repo.isFavorite(path), isTrue);
+      expect(await repo.list(), isEmpty, reason: 'list() poda o que sumiu');
+    });
+
+    testWidgets('log local grava o erro sem caminhos de arquivo', (
+      tester,
+    ) async {
+      AppLog.error('integracao', const FormatException('em /a/b/c.jpg'));
+      final file = await AppLog.exportFile();
+      expect(file, isNotNull);
+      final text = file!.readAsStringSync();
+      expect(text, contains('[integracao]'));
+      expect(text, isNot(contains('/a/b/c.jpg')));
+    });
+
+    testWidgets('miniatura de foto vai para o disco em JPEG', (tester) async {
+      final jpg = File('${root.path}/grande.jpg')
+        ..writeAsBytesSync(
+          img.encodeJpg(
+            img.Image(width: 1200, height: 800)
+              ..clear(img.ColorRgb8(30, 120, 200)),
+          ),
+        );
+      final thumbs = Directory('${Directory.systemTemp.path}/folio_thumbs');
+      if (thumbs.existsSync()) thumbs.deleteSync(recursive: true);
+
+      final done = Completer<void>();
+      mediaImage(jpg.path, cacheWidth: 200)
+          .resolve(ImageConfiguration.empty)
+          .addListener(
+            ImageStreamListener(
+              (_, _) => done.complete(),
+              onError: (e, _) => done.completeError(e),
+            ),
+          );
+      await done.future.timeout(const Duration(seconds: 30));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      final files = thumbs.listSync().whereType<File>().toList();
+      expect(files, isNotEmpty);
+      expect(files.every((f) => f.path.endsWith('.jpg')), isTrue);
+      expect(files.first.lengthSync(), lessThan(jpg.lengthSync()));
+    });
+
+    testWidgets('limpeza do cache de miniaturas respeita o limite', (
+      tester,
+    ) async {
+      final dir = Directory('${root.path}/cache')..createSync();
+      for (var i = 0; i < 4; i++) {
+        File('${dir.path}/t$i.jpg')
+          ..writeAsBytesSync(List.filled(400, 1))
+          ..setLastModifiedSync(
+            DateTime.now().subtract(Duration(minutes: 10 - i)),
+          );
+      }
+      await trimThumbnailCache(maxBytes: 1000, dir: dir);
+      final left = dir.listSync().length;
+      expect(left, lessThan(4));
+      expect(
+        File('${dir.path}/t3.jpg').existsSync(),
+        isTrue,
+        reason: 'a mais nova fica',
+      );
     });
   });
 

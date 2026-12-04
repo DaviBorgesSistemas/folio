@@ -2,7 +2,7 @@
 
 Registro para retomar o trabalho depois. Estado em **2026-12-04**, último commit enviado: `35a1157`. O estado detalhado de cada débito está em `TECH_DEBT_REGISTER.md`, `ACTION_PLAN.md` e `PONTUACAO_E_PENDENCIAS.md`.
 
-**Onde estamos:** 22 de 37 débitos feitos, 5 parciais, 10 pendentes. Nota geral estimada: 6,5 de 10. `flutter analyze` limpo, 85 testes passando, CI e scanner de CVE verdes no GitHub.
+**Onde estamos:** 22 de 37 débitos feitos, 5 parciais, 10 pendentes. Nota geral estimada: 6,5 de 10. `flutter analyze` limpo, 135 testes passando, CI e scanner de CVE verdes no GitHub.
 
 ## 1. Depende de você
 
@@ -59,7 +59,7 @@ Em **emulador ou aparelho de teste**. O teste de integração desinstala o app e
 ```
 flutter pub get
 flutter analyze          # deve dar "No issues found"
-flutter test             # 85 testes
+flutter test             # 135 testes
 flutter test integration_test -d <emulador>   # NUNCA no celular com fotos no Cofre
 ```
 
