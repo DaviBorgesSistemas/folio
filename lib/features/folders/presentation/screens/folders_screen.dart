@@ -1,3 +1,4 @@
+import 'package:folio/shared/widgets/pull_to_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/features/vault/presentation/screens/vault_screen.dart';
 import 'package:folio/features/settings/presentation/screens/settings_screen.dart';
@@ -258,10 +259,8 @@ class _FoldersGrid extends StatelessWidget {
           padding: EdgeInsets.only(
             bottom: MediaQuery.viewPaddingOf(context).bottom,
           ),
-          child: RefreshIndicator(
+          child: PullToRefresh(
             onRefresh: controller.refresh,
-            color: AppColors.accent,
-            backgroundColor: AppColors.surface2,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [

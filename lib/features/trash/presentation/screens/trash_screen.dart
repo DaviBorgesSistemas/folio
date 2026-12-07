@@ -1,3 +1,4 @@
+import 'package:folio/shared/widgets/pull_to_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/features/folder_images/presentation/widgets/folder_menu.dart';
 import 'package:folio/shared/media/media_image.dart';
@@ -215,70 +216,80 @@ class _TrashScreenState extends State<TrashScreen> {
         body: entries == null
             ? const PhotosLoading()
             : entries.isEmpty
-            ? const _EmptyTrash()
+            ? PullToRefresh(
+                onRefresh: _load,
+                child: const PullableMessage(child: _EmptyTrash()),
+              )
             : Stack(
                 children: [
-                  GridView.builder(
-                    padding: EdgeInsets.fromLTRB(
-                      8,
-                      4,
-                      8,
-                      (_isSelecting ? 96 : 24) +
-                          MediaQuery.viewPaddingOf(context).bottom,
-                    ),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          mainAxisSpacing: 4,
-                          crossAxisSpacing: 4,
-                        ),
-                    itemCount: entries.length,
-                    itemBuilder: (context, index) {
-                      final entry = entries[index];
-                      final isSelected =
-                          _selected?.contains(entry.trashPath) ?? false;
-                      return GestureDetector(
-                        onTap: () {
-                          if (_isSelecting) {
-                            _toggle(entry.trashPath);
-                          } else {
-                            setState(() => _selected = {entry.trashPath});
-                          }
-                        },
-                        onLongPress: () {
-                          if (!_isSelecting) {
-                            setState(() => _selected = {entry.trashPath});
-                          }
-                        },
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Opacity(
-                                opacity: isSelected ? 0.6 : 1,
-                                child: Image(
-                                  image: mediaImage(
-                                    entry.trashPath,
-                                    cacheWidth: 360,
-                                  ),
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => ColoredBox(
-                                    color: Colors.white.withValues(alpha: 0.06),
-                                  ),
-                                ),
-                              ),
-                              if (_isSelecting)
-                                Positioned(
-                                  left: 8,
-                                  top: 8,
-                                  child: SelectCircle(isSelected),
-                                ),
-                            ],
+                  PullToRefresh(
+                    enabled: !_isSelecting,
+                    onRefresh: _load,
+                    child: GridView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        8,
+                        4,
+                        8,
+                        (_isSelecting ? 96 : 24) +
+                            MediaQuery.viewPaddingOf(context).bottom,
+                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 4,
+                            crossAxisSpacing: 4,
                           ),
-                        ),
-                      );
-                    },
+                      itemCount: entries.length,
+                      itemBuilder: (context, index) {
+                        final entry = entries[index];
+                        final isSelected =
+                            _selected?.contains(entry.trashPath) ?? false;
+                        return GestureDetector(
+                          onTap: () {
+                            if (_isSelecting) {
+                              _toggle(entry.trashPath);
+                            } else {
+                              setState(() => _selected = {entry.trashPath});
+                            }
+                          },
+                          onLongPress: () {
+                            if (!_isSelecting) {
+                              setState(() => _selected = {entry.trashPath});
+                            }
+                          },
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Opacity(
+                                  opacity: isSelected ? 0.6 : 1,
+                                  child: Image(
+                                    image: mediaImage(
+                                      entry.trashPath,
+                                      cacheWidth: 360,
+                                    ),
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => ColoredBox(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.06,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (_isSelecting)
+                                  Positioned(
+                                    left: 8,
+                                    top: 8,
+                                    child: SelectCircle(isSelected),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   if (_isSelecting)
                     Positioned(

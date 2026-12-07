@@ -33,6 +33,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Tema claro: quadrados de capa vazia e círculo do coração dos Favoritos com pouco contraste.
 
 ### Alterado
+- Splash: depois do primeiro uso, as fotos são lidas durante o splash e a tela de Pastas já abre preenchida. 3 testes de widget.
+- Testes: unidade (repositório de varredura, leitura de pasta), widget (Pastas, álbum, Lixeira, mais um caso do splash) e integração (fluxo splash → álbum → excluir → desfazer → restaurar). Total: 162 em `flutter test` e 13 em `integration_test`.
+- Puxar a lista para baixo agora relê o aparelho também no álbum, em "Todos os arquivos", na Lixeira e no Cofre (antes, só em Pastas), inclusive com a lista vazia. Desligado durante a seleção. +4 testes (166).
 - `VaultPinScreen`, `VaultScreen` e `TrashScreen` aceitam o repositório por construtor (o padrão continua sendo o `getIt`), e há 5 testes de widget do PIN. ARQ-002 (parcial).
 - Camadas: `SortBy`/`SortOption` foram para `folder_images/domain/entities` e as funções de tipo de mídia (`isVideoPath`…) para `core/utils/media_type.dart`, para `domain`, `data` e `shared` não dependerem de `presentation`. ARQ-001 (parcial).
 - Tema claro: fundo lavanda com brilhos violeta, rosa e verde-água, baseado na paleta do tema escuro.

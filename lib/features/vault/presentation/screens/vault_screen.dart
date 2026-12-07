@@ -1,3 +1,4 @@
+import 'package:folio/shared/widgets/pull_to_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/core/utils/media_type.dart';
 import 'package:folio/core/logging/app_log.dart';
@@ -236,76 +237,84 @@ class _VaultScreenState extends State<VaultScreen> with WidgetsBindingObserver {
         body: entries == null
             ? const PhotosLoading()
             : entries.isEmpty
-            ? const _EmptyVault()
+            ? PullToRefresh(
+                onRefresh: _load,
+                child: const PullableMessage(child: _EmptyVault()),
+              )
             : Stack(
                 children: [
-                  GridView.builder(
-                    padding: EdgeInsets.fromLTRB(
-                      8,
-                      4,
-                      8,
-                      (_isSelecting ? 96 : 24) +
-                          MediaQuery.viewPaddingOf(context).bottom,
-                    ),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          mainAxisSpacing: 4,
-                          crossAxisSpacing: 4,
-                        ),
-                    itemCount: entries.length,
-                    itemBuilder: (context, index) {
-                      final entry = entries[index];
-                      final isSelected =
-                          _selected?.contains(entry.trashPath) ?? false;
-                      return GestureDetector(
-                        onTap: () => _isSelecting
-                            ? _toggle(entry.trashPath)
-                            : _open(entries, index),
-                        onLongPress: () {
-                          if (!_isSelecting) {
-                            setState(() => _selected = {entry.trashPath});
-                          }
-                        },
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Opacity(
-                                opacity: isSelected ? 0.6 : 1,
-                                child: Image(
-                                  image: mediaImage(
-                                    entry.trashPath,
-                                    cacheWidth: 360,
-                                    persist: false,
-                                  ),
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) =>
-                                      ColoredBox(color: AppColors.surface2),
-                                ),
-                              ),
-                              if (isVideoPath(entry.trashPath))
-                                const Positioned(
-                                  right: 6,
-                                  bottom: 6,
-                                  child: Icon(
-                                    Icons.play_circle_fill,
-                                    size: 22,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              if (_isSelecting)
-                                Positioned(
-                                  left: 8,
-                                  top: 8,
-                                  child: SelectCircle(isSelected),
-                                ),
-                            ],
+                  PullToRefresh(
+                    enabled: !_isSelecting,
+                    onRefresh: _load,
+                    child: GridView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        8,
+                        4,
+                        8,
+                        (_isSelecting ? 96 : 24) +
+                            MediaQuery.viewPaddingOf(context).bottom,
+                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 4,
+                            crossAxisSpacing: 4,
                           ),
-                        ),
-                      );
-                    },
+                      itemCount: entries.length,
+                      itemBuilder: (context, index) {
+                        final entry = entries[index];
+                        final isSelected =
+                            _selected?.contains(entry.trashPath) ?? false;
+                        return GestureDetector(
+                          onTap: () => _isSelecting
+                              ? _toggle(entry.trashPath)
+                              : _open(entries, index),
+                          onLongPress: () {
+                            if (!_isSelecting) {
+                              setState(() => _selected = {entry.trashPath});
+                            }
+                          },
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Opacity(
+                                  opacity: isSelected ? 0.6 : 1,
+                                  child: Image(
+                                    image: mediaImage(
+                                      entry.trashPath,
+                                      cacheWidth: 360,
+                                      persist: false,
+                                    ),
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) =>
+                                        ColoredBox(color: AppColors.surface2),
+                                  ),
+                                ),
+                                if (isVideoPath(entry.trashPath))
+                                  const Positioned(
+                                    right: 6,
+                                    bottom: 6,
+                                    child: Icon(
+                                      Icons.play_circle_fill,
+                                      size: 22,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                if (_isSelecting)
+                                  Positioned(
+                                    left: 8,
+                                    top: 8,
+                                    child: SelectCircle(isSelected),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   if (_isSelecting)
                     Positioned(

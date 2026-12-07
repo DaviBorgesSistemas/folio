@@ -8,7 +8,11 @@
 //
 //   flutter test integration_test -d <id do aparelho>
 //
-// Só usam pastas temporárias e SharedPreferences simulado: não tocam nas fotos,
+// Se o emulador fechar sozinho (segmentation fault) no fluxo pela interface,
+// acrescente --no-enable-impeller.
+//
+// Usam pastas temporárias, SharedPreferences simulado e, no fluxo pela
+// interface, uma varredura falsa: não tocam nas fotos,
 // na Lixeira, no Cofre nem no PIN reais do aparelho.
 import 'dart:io';
 
@@ -19,6 +23,14 @@ import 'package:folio/app.dart';
 import 'package:folio/core/logging/app_log.dart';
 import 'package:folio/core/di/service_locator.dart';
 import 'package:folio/features/favorites/data/repositories/favorites_repository_impl.dart';
+import 'package:folio/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:folio/features/folders/presentation/screens/folders_screen.dart';
+import 'package:folio/features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import 'package:folio/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:folio/features/read_device/domain/entities/scan_models.dart';
+import 'package:folio/features/read_device/domain/usecases/scan_device.dart';
+import 'package:folio/features/settings/data/app_settings.dart';
+import 'package:folio/features/trash/domain/repositories/trash_repository.dart';
 import 'package:folio/features/folder_images/data/image_file_operations.dart';
 import 'package:folio/features/vault/data/vault_repository_impl.dart';
 import 'package:folio/shared/media/media_image.dart';
@@ -27,6 +39,8 @@ import 'dart:async';
 import 'package:folio/features/trash/data/repositories/trash_repository_impl.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../test/support/fakes.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -248,6 +262,93 @@ void main() {
         isTrue,
         reason: 'a mais nova fica',
       );
+    });
+  });
+
+  group('fluxo pela interface', () {
+    // Varredura falsa (não lê as fotos do aparelho); arquivos, Lixeira e
+    // favoritos são os reais, dentro da pasta temporária.
+    setUp(() => getIt.reset());
+    tearDown(() => getIt.reset());
+
+    Future<void> waitFor(WidgetTester tester, Finder finder) async {
+      for (var i = 0; i < 100 && finder.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(finder, findsWidgets);
+      // Deixa a transição terminar antes de tocar.
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await waitFor(tester, finder);
+      await tester.tap(finder.last);
+      await tester.pump();
+    }
+
+    testWidgets('splash, álbum, excluir, desfazer e restaurar da Lixeira', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final album = '${root.path}/Viagem';
+      await Directory(album).create();
+      final jpg = img.encodeJpg(img.Image(width: 64, height: 64));
+      final praia = File('$album/praia.jpg')..writeAsBytesSync(jpg);
+      File('$album/serra.jpg').writeAsBytesSync(jpg);
+
+      final onboarding = OnboardingRepositoryImpl();
+      await onboarding.complete();
+      final trash = TrashRepositoryImpl(
+        folder: '${root.path}/lixeira',
+        orphanRestoreFolder: '${root.path}/recuperados',
+      );
+      getIt
+        ..registerSingleton<AppSettings>(await AppSettings.load())
+        ..registerSingleton<OnboardingRepository>(onboarding)
+        ..registerSingleton<FavoritesRepository>(FavoritesRepositoryImpl())
+        ..registerSingleton<TrashRepository>(trash)
+        ..registerSingleton<ScanDevice>(
+          ScanDevice(
+            FakeDevice(
+              rows: [
+                ScanRow(name: 'Viagem', path: album, count: 2, isDone: true),
+              ],
+            ),
+          ),
+        );
+
+      final praiaTile = find.bySemanticsLabel(RegExp(r'^praia\.jpg'));
+      Future<void> deletePraia() async {
+        await waitFor(tester, praiaTile);
+        await tester.longPress(praiaTile);
+        await tap(tester, find.text('Excluir'));
+        await tap(tester, find.text('Mover para a Lixeira'));
+        await waitFor(tester, find.text('Desfazer'));
+        expect(praiaTile, findsNothing);
+        expect(praia.existsSync(), isFalse);
+      }
+
+      await tester.pumpWidget(const FolioApp());
+      await waitFor(tester, find.byType(FoldersScreen));
+      await tap(tester, find.text('Viagem'));
+
+      await deletePraia();
+      await tap(tester, find.text('Desfazer'));
+      await waitFor(tester, praiaTile);
+      expect(praia.existsSync(), isTrue);
+
+      await deletePraia();
+      await tap(tester, find.byType(BackButton));
+      await tap(tester, find.byTooltip('Lixeira'));
+      await waitFor(tester, find.text('1 imagem · apagadas após 30 dias'));
+      await tester.tap(find.byType(Image).last);
+      await tap(tester, find.text('Restaurar'));
+      await waitFor(tester, find.text('A lixeira está vazia'));
+
+      expect(praia.existsSync(), isTrue);
+      expect(tester.takeException(), isNull);
     });
   });
 

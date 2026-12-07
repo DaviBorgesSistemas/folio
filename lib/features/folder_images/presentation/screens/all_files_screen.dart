@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:folio/shared/widgets/pull_to_refresh.dart';
 import 'package:folio/features/folder_images/domain/entities/sort_option.dart';
 import 'package:folio/core/utils/media_type.dart';
 
@@ -73,6 +74,12 @@ class _AllFilesScreenState extends State<AllFilesScreen> {
       _all = all;
       _favorites = favorites.toSet();
     });
+  }
+
+  /// Varre o aparelho de novo (pastas novas ou apagadas) e relê os arquivos.
+  Future<void> _refresh() async {
+    await widget.controller.refresh();
+    if (mounted) await _load();
   }
 
   void _openViewer(List<FolderImage> images, int index) {
@@ -362,7 +369,13 @@ class _AllFilesScreenState extends State<AllFilesScreen> {
                   const SizedBox(width: 4),
                 ],
               ),
-        body: _all == null ? const PhotosLoading() : _buildGrid(bottom + 16),
+        body: _all == null
+            ? const PhotosLoading()
+            : PullToRefresh(
+                enabled: selected == null,
+                onRefresh: _refresh,
+                child: _buildGrid(bottom + 16),
+              ),
         bottomNavigationBar: selected == null
             ? null
             : Padding(
@@ -381,10 +394,12 @@ class _AllFilesScreenState extends State<AllFilesScreen> {
   Widget _buildGrid(double bottomPadding) {
     final images = _visible;
     if (images.isEmpty) {
-      return Center(
-        child: Text(
-          'Nenhum arquivo encontrado',
-          style: TextStyle(fontSize: 16, color: AppColors.muted),
+      return PullableMessage(
+        child: Center(
+          child: Text(
+            'Nenhum arquivo encontrado',
+            style: TextStyle(fontSize: 16, color: AppColors.muted),
+          ),
         ),
       );
     }
@@ -403,6 +418,7 @@ class _AllFilesScreenState extends State<AllFilesScreen> {
     }
 
     return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         for (final group in groups) ...[
           if (group.$1 != null)

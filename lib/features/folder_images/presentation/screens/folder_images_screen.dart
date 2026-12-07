@@ -1,3 +1,4 @@
+import 'package:folio/shared/widgets/pull_to_refresh.dart';
 import 'package:folio/shared/widgets/shimmer_box.dart';
 import 'package:folio/features/folder_images/domain/entities/sort_option.dart';
 import 'package:folio/core/utils/media_type.dart';
@@ -103,6 +104,23 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
       _favorites = favorites.toSet();
       _images = images;
     });
+  }
+
+  /// Relê a pasta e conta à tela anterior o que mudou por fora do app.
+  Future<void> _refresh() async {
+    Set<String> paths() => {
+      for (final i in _images ?? const <FolderImage>[]) i.path,
+    };
+    final before = paths();
+    await _load();
+    if (!mounted) return;
+    if (_row.isFavorites) {
+      widget.listener?.onFavorites?.call(await _favoritesRepository.list());
+      return;
+    }
+    final after = paths();
+    widget.listener?.onRemoved?.call(before.difference(after));
+    widget.listener?.onRestored?.call(after.difference(before));
   }
 
   FolderImage _stub(String path) {
@@ -705,39 +723,53 @@ class _FolderImagesScreenState extends State<FolderImagesScreen> {
   Widget _buildGrid() {
     final images = _sorted;
     if (images.isEmpty) {
-      return Center(
-        child: Text(
-          _isSearching ? 'Nenhuma imagem encontrada' : 'Esta pasta está vazia.',
-          style: TextStyle(fontSize: 16, color: AppColors.muted),
+      return PullToRefresh(
+        enabled: !_isSelecting,
+        onRefresh: _refresh,
+        child: PullableMessage(
+          child: Center(
+            child: Text(
+              _isSearching
+                  ? 'Nenhuma imagem encontrada'
+                  : 'Esta pasta está vazia.',
+              style: TextStyle(fontSize: 16, color: AppColors.muted),
+            ),
+          ),
         ),
       );
     }
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 96),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: _columns,
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
+    return PullToRefresh(
+      enabled: !_isSelecting,
+      onRefresh: _refresh,
+      child: GridView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 96),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: _columns,
+          mainAxisSpacing: 4,
+          crossAxisSpacing: 4,
+        ),
+        itemCount: images.length,
+        itemBuilder: (context, index) {
+          final path = images[index].path;
+          return _ImageTile(
+            path,
+            decodeWidth: (1080 / _columns).round(),
+            label: _isSearching ? images[index].name : null,
+            highlight: (_query ?? '').trim(),
+            isFavorite: _favorites.contains(path),
+            isSelecting: _isSelecting,
+            isSelected: _selected?.contains(path) ?? false,
+            onTap: () => _isSelecting
+                ? _toggleSelected(path)
+                : _openViewer(images, index),
+            onLongPress: () {
+              if (_isSelecting) return;
+              setState(() => _selected = {path});
+            },
+          );
+        },
       ),
-      itemCount: images.length,
-      itemBuilder: (context, index) {
-        final path = images[index].path;
-        return _ImageTile(
-          path,
-          decodeWidth: (1080 / _columns).round(),
-          label: _isSearching ? images[index].name : null,
-          highlight: (_query ?? '').trim(),
-          isFavorite: _favorites.contains(path),
-          isSelecting: _isSelecting,
-          isSelected: _selected?.contains(path) ?? false,
-          onTap: () =>
-              _isSelecting ? _toggleSelected(path) : _openViewer(images, index),
-          onLongPress: () {
-            if (_isSelecting) return;
-            setState(() => _selected = {path});
-          },
-        );
-      },
     );
   }
 }
