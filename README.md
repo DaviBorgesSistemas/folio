@@ -31,6 +31,8 @@ Atalhos definidos em [rps.yaml](rps.yaml):
 |---|---|
 | `rps get` | Baixa as dependências |
 | `rps run` / `rps run:release` | Roda o app (debug / release) |
+| `rps apk` | Gera o APK release ofuscado e abre a pasta (símbolos em `symbols/`) |
+| `rps apk:split` | Gera um APK menor por arquitetura |
 | `rps test` | Roda os testes |
 | `rps analyze` | Análise estática (`flutter analyze`) |
 | `rps format` | Formata o código |

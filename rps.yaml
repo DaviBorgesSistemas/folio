@@ -10,6 +10,15 @@ scripts:
   run: flutter run
   run:release: flutter run --release
 
+  # Gera o APK release e abre a pasta onde ele ficou
+  apk: flutter build apk --release --obfuscate --split-debug-info=symbols; if ($LASTEXITCODE) { exit $LASTEXITCODE }; Invoke-Item build\app\outputs\flutter-apk
+  # Gera um APK por arquitetura (menores; celular atual usa o arm64-v8a)
+  apk:split: flutter build apk --release --split-per-abi --obfuscate --split-debug-info=symbols; if ($LASTEXITCODE) { exit $LASTEXITCODE }; Invoke-Item build\app\outputs\flutter-apk
+
+  build:
+    $before: rps reset
+    $script: rps apk
+    $after: echo "apk gerado em build\app\outputs\flutter-apk"
 
   # Roda a suíte de testes
   test: flutter test

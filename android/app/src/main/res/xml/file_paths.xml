@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Armazenamento interno e cartão SD; o privado do app (Cofre) fica de fora. -->
+    <root-path name="storage" path="storage/"/>
+</paths>

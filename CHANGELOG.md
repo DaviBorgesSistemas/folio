@@ -13,6 +13,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Android: removidas as permissões `ACCESS_MEDIA_LOCATION` e `READ_MEDIA_VISUAL_USER_SELECTED`, que nada usava. SEC-009 (parcial).
 
 ### Corrigido
+- Visualizador: "Abrir com" sempre respondia "Nenhum app para abrir este arquivo". O `open_filex` exigia `READ_MEDIA_IMAGES`, removida em SEC-009. Agora o seletor do Android é aberto por código próprio (canal `br.com.dcbsys.folio/open`) e o pacote saiu. Falta conferir no aparelho.
 - Testes: +50 de unidade e widget (formatação, tipos de mídia, configurações, onboarding, matrizes de cor do editor, controllers de varredura e permissão, botões, diálogos, folha de exclusão, tela de Definições) e +7 de integração (PIN real, Cofre, favoritos, log, miniatura JPEG, limpeza do cache). Total: 135 em `flutter test`.
 - Tela de criar PIN estourava 116 px na vertical em celular de 360×800 depois do aviso de perda do Cofre ficar mais longo; o conteúdo agora rola quando falta espaço. Achado por teste de widget.
 - Miniaturas de foto em JPEG (qualidade 85) em vez de PNG, ~10x menores; formatos com transparência seguem em PNG. DEBT-007.

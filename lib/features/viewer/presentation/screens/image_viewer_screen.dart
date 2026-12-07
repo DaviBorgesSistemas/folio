@@ -1,11 +1,11 @@
 import 'dart:async';
+import 'package:folio/core/platform/open_with.dart';
 import 'package:folio/core/utils/media_type.dart';
 import 'package:folio/core/logging/app_log.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:open_filex/open_filex.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -364,9 +364,9 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
   }
 
   Future<void> _openWith() async {
-    final result = await OpenFilex.open(_current.path);
-    if (!mounted || result.type == ResultType.done) return;
-    showFolioSnackBar(context, 'Nenhum app para abrir este arquivo');
+    final opened = await OpenWith.open(_current.path);
+    if (!mounted || opened) return;
+    showFolioSnackBar(context, 'Não foi possível abrir o arquivo');
   }
 
   Future<void> _print() async {
