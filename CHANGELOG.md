@@ -50,6 +50,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - 70 testes no total. Primeiros testes (55 casos): `test/favorites_repository_test.dart` e `test/folders_controller_test.dart` (restaurados; o do controller foi reescrito para a API atual e ganhou remoção, restauração, `reconcile` e álbuns criados), `test/trash_repository_test.dart` (Lixeira, índice corrompido, backup, órfãos, migração), `test/image_file_operations_test.dart` (mover, copiar, renomear) e `test/vault_pin_test.dart` (PBKDF2 com vetores oficiais, espera por erros, migração do PIN).
 
 ### Documentação
+- `docs/folio.html` e `docs/STITCH-PROMPTS.md` refeitos para refletir o app finalizado (tema atual, Todos os arquivos, álbum novo, Lixeira, Cofre, Definições, colagem, corte manual e tema claro).
 - README reescrito (requisitos, como rodar, estrutura, permissões).
 - Adicionados `docs/ARQUITETURA.md`, ADRs em `docs/adr/` e este CHANGELOG.
 - Adicionados `CONTRIBUTING.md`, `docs/LICENCAS_DEPENDENCIAS.md` e o rascunho de `docs/POLITICA_DE_PRIVACIDADE.md`.
