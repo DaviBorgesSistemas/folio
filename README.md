@@ -4,13 +4,14 @@ Galeria e gerenciador de fotos e vídeos **local** para Android, feito em Flutte
 
 ## O que o app faz
 
-- Lista as pastas de mídia do aparelho, com capas em mosaico, busca e ordenação.
-- Visualizador com zoom, slideshow e reprodução de vídeo.
+- Lista as pastas de mídia do aparelho, com capas em mosaico, busca e ordenação. A leitura acontece durante o splash, então Pastas já abre preenchida; puxar a lista para baixo relê o aparelho.
+- Visualizador com zoom, slideshow, reprodução de vídeo e "Abrir com".
 - Editor de imagem: cortar, filtros, ajustes, desenho e texto (a foto original nunca é alterada).
 - Colagem, favoritos, mover, copiar, renomear, compartilhar, exportar para PDF e imprimir.
-- **Lixeira** própria, com restauração.
-- **Cofre** protegido por PIN e biometria.
+- **Lixeira** própria, com restauração (itens somem sozinhos após 30 dias).
+- **Cofre** protegido por PIN (PBKDF2, com espera após erros) e biometria.
 - Tema claro, escuro ou seguindo o sistema.
+- Log local de erros (`folio.log`), enviado só se o usuário escolher em Definições.
 
 ## Requisitos
 
@@ -53,12 +54,12 @@ lib/
    └─ onboarding, welcome, splash, settings
 ```
 
-Cada feature segue, quando faz sentido, `data/` (implementações), `domain/` (interfaces e casos de uso) e `presentation/` (telas e widgets). Detalhes e diagrama em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+Cada feature segue, quando faz sentido, `data/` (implementações), `domain/` (interfaces e casos de uso) e `presentation/` (telas e widgets). As decisões estão nos ADRs em [docs/adr/](docs/adr/README.md).
 
 ## Testes
 
-- `flutter test`: testes unitários (rápidos, no computador).
-- `flutter test integration_test -d <id>`: testes de integração em Android real ou emulador. Veja `integration_test/app_test.dart`.
+- `flutter test`: testes de unidade e de widget (166, rápidos, no computador).
+- `flutter test integration_test -d <id>`: testes de integração em Android real ou emulador. Veja `integration_test/app_test.dart` (13 casos).
 
 > **Cuidado:** o teste de integração **desinstala o app** ao terminar, o que apaga o PIN, as preferências e os arquivos do Cofre (armazenamento privado, sem backup). Use emulador ou um aparelho de teste. Se rodar no seu celular, desbloqueie antes as fotos do Cofre.
 
@@ -70,27 +71,22 @@ O app usa `MANAGE_EXTERNAL_STORAGE` para varrer pastas e mover arquivos (em Andr
 
 | Arquivo | Conteúdo |
 |---|---|
-| [docs/ARQUITETURA.md](docs/ARQUITETURA.md) | Camadas, fluxo de dados, armazenamento, tema |
 | [docs/adr/](docs/adr/README.md) | Decisões de arquitetura registradas |
-| [docs/ASSINATURA_RELEASE.md](docs/ASSINATURA_RELEASE.md) | Como assinar o release com chave própria |
-| [docs/POLITICA_DE_PRIVACIDADE.md](docs/POLITICA_DE_PRIVACIDADE.md) | Política de privacidade (rascunho) |
-| [docs/LICENCAS_DEPENDENCIAS.md](docs/LICENCAS_DEPENDENCIAS.md) | Licenças das dependências |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir, commits e onde registrar mudanças |
-| [docs/PONTUACAO_E_PENDENCIAS.md](docs/PONTUACAO_E_PENDENCIAS.md) | Nota por área e o que falta fazer |
-| [docs/ARCHITECTURAL_REVIEW.md](docs/ARCHITECTURAL_REVIEW.md) | Revisão arquitetural completa (2026-12-04) |
+| [docs/folio.html](docs/folio.html) e [docs/STITCH-PROMPTS.md](docs/STITCH-PROMPTS.md) | Telas do app e prompts de design |
 | [docs/stitch_folio_mobile_design_system/folio_design_system.md](docs/stitch_folio_mobile_design_system/folio_design_system.md) | Sistema de design |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças |
 
 ## Contribuindo
 
-- Rode `flutter analyze` antes de commitar.
+- Rode `flutter analyze` e `flutter test` antes de commitar (o CI em `.github/workflows/ci.yml` roda os dois, mais o build release; `security.yml` e o Dependabot cuidam das dependências).
 - Mensagens de commit no formato `tipo(escopo): descrição`, por exemplo `feat(viewer): ...`, `fix(trash): ...`, `docs: ...`.
 - Decisões que mudam a arquitetura entram como um novo ADR em `docs/adr/`.
 - Mudanças visíveis ao usuário entram no [CHANGELOG.md](CHANGELOG.md).
 
 ## Estado atual
 
-Versão `1.0.0+1`, ainda sem publicação. Os testes, o PIN do Cofre e a assinatura de release já foram tratados; os pontos em aberto (criptografia do Cofre, CI no GitHub, LICENSE, entre outros) estão em [docs/PONTUACAO_E_PENDENCIAS.md](docs/PONTUACAO_E_PENDENCIAS.md).
+Versão `1.0.0+1`, ainda sem publicação. Release assina com `android/key.properties` quando existe (senão usa a chave de debug e avisa; `FOLIO_REQUIRE_SIGNING=1` faz o build falhar). Pendências em aberto, como criptografia do Cofre e LICENSE, estão registradas no [CHANGELOG.md](CHANGELOG.md).
 
 ## Licença
 
